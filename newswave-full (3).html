@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEWSWAVE — Live Stories</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════
+   ROOT & RESET
+══════════════════════════════════════════ */
+:root{
+  --ink:#0d0d0d;--paper:#f4efe6;--cream:#ece6d8;
+  --red:#c8102e;--gold:#d4a843;--muted:#7a7265;--border:#d0c9bc;
+  --blue:#1a4fa8;--green:#0e7a4e;--purple:#7c3aed;--teal:#0891b2;--amber:#d97706;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.6;min-height:100vh}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+button{cursor:pointer;font-family:inherit;border:none;background:none}
+input,select,textarea{font-family:'DM Sans',sans-serif}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9000;opacity:.5}
+
+/* ══════════════════════════════════════════
+   ANIMATIONS
+══════════════════════════════════════════ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popUp{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:scale(1)}}
+@keyframes ticker{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes slideIn{from{transform:translateX(120px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ══════════════════════════════════════════
+   MASTHEAD
+══════════════════════════════════════════ */
+.masthead{background:var(--ink);color:var(--paper);text-align:center;padding:1.5rem 1rem 1rem;position:relative;overflow:hidden}
+.masthead::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red),var(--gold),var(--red))}
+.mast-date{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem}
+.mast-logo{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,8vw,5rem);font-weight:900;letter-spacing:-2px;line-height:1;background:linear-gradient(135deg,#fff 40%,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;cursor:pointer;animation:fadeUp .6s ease both}
+.mast-tag{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--muted);margin-top:.3rem}
+.ticker-bar{background:var(--red);color:#fff;font-family:'DM Mono',monospace;font-size:11px;padding:.35rem 0;overflow:hidden;white-space:nowrap}
+.ticker-inner{display:inline-block;animation:ticker 40s linear infinite}
+
+/* ══════════════════════════════════════════
+   NAV
+══════════════════════════════════════════ */
+.main-nav{background:var(--cream);border-bottom:2px solid var(--border);position:sticky;top:0;z-index:500}
+.nav-inner{max-width:1280px;margin:auto;display:flex;align-items:center;padding:0 1rem;gap:0;overflow-x:auto;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-btn{background:none;border:none;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:.7rem .75rem;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s;margin-bottom:-2px}
+.nav-btn:hover,.nav-btn.active{color:var(--ink);border-bottom-color:var(--red)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:.5rem;flex-shrink:0;padding:.5rem 0}
+.search-wrap{position:relative;display:flex;align-items:center}
+.search-wrap .si{position:absolute;left:.55rem;font-size:12px;pointer-events:none;color:var(--muted)}
+.nav-search{background:var(--paper);border:1px solid var(--border);padding:.32rem .7rem .32rem 1.8rem;font-size:12px;color:var(--ink);width:150px;transition:width .3s,border-color .2s;outline:none}
+.nav-search:focus{border-color:var(--gold);width:210px}
+.btn-sm{border:1px solid var(--border);padding:.3rem .9rem;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;transition:all .2s}
+.btn-sm:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn-sm.filled{background:var(--red);color:#fff;border-color:var(--red)}
+.btn-sm.filled:hover{background:#a50d25}
+
+/* ══════════════════════════════════════════
+   PAGES
+══════════════════════════════════════════ */
+.page{display:none;max-width:1280px;margin:0 auto;padding:2rem 1rem 4rem}
+.page.active{display:block;animation:fadeUp .4s ease both}
+
+/* ══════════════════════════════════════════
+   SHARED COMPONENTS
+══════════════════════════════════════════ */
+.sec-head{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.sec-head h2{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700}
+.sec-head::after{content:'';flex:1;height:1px;background:var(--border)}
+.tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;background:var(--ink);color:var(--paper);padding:.2rem .6rem;flex-shrink:0}
+.tag.r{background:var(--red)}.tag.g{background:var(--gold);color:var(--ink)}.tag.b{background:var(--blue)}
+
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1.5rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.grid4{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1.25rem}
+
+/* Card */
+.card{background:var(--cream);border:1px solid var(--border);cursor:pointer;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,.1)}
+.card-img{width:100%;height:175px;object-fit:cover;background:var(--border)}
+.card-body{padding:1.2rem}
+.card-cat{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.35rem}
+.card-title{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;line-height:1.25;margin-bottom:.5rem}
+.card-exc{font-size:13px;color:var(--muted);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:.7rem}
+.card-foot{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);border-top:1px solid var(--border);padding-top:.6rem}
+.like-btn{cursor:pointer;transition:color .2s;display:flex;align-items:center;gap:.25rem}
+.like-btn:hover,.like-btn.liked{color:var(--red)}
+
+/* Page Header */
+.pg-header{background:var(--ink);color:var(--paper);padding:3rem 1rem;text-align:center;margin:-2rem -1rem 2.5rem}
+.pg-header .ph-sub{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem}
+.pg-header h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,5vw,3.2rem);font-weight:900;line-height:1.1}
+.pg-header p{color:var(--muted);font-size:14px;margin-top:.75rem;max-width:580px;margin-left:auto;margin-right:auto}
+
+/* Hero */
+.hero-wrap{display:grid;grid-template-columns:1fr 310px;border:1px solid var(--border);margin-bottom:2.5rem}
+.hero-main{padding:1.75rem;border-right:1px solid var(--border)}
+.hero-badge{background:var(--red);color:#fff;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;padding:.2rem .6rem;display:inline-block;margin-bottom:.6rem}
+.hero-img{width:100%;height:260px;object-fit:cover;margin-bottom:1.1rem}
+.hero-cat{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:.4rem}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(1.4rem,2.8vw,2.1rem);font-weight:900;line-height:1.15;margin-bottom:.65rem;cursor:pointer;transition:color .2s}
+.hero-title:hover{color:var(--red)}
+.hero-exc{color:var(--muted);font-size:14px;line-height:1.75;margin-bottom:.9rem}
+.hero-meta{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);display:flex;gap:.9rem;flex-wrap:wrap}
+.hero-side{display:flex;flex-direction:column}
+.side-item{padding:1rem 1.1rem;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}
+.side-item:last-child{border-bottom:none}
+.side-item:hover{background:var(--cream)}
+.side-cat{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-bottom:.2rem}
+.side-title{font-family:'Playfair Display',serif;font-size:.92rem;font-weight:700;line-height:1.25}
+.side-time{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:.3rem}
+
+/* Article */
+.article-grid{display:grid;grid-template-columns:1fr 290px;gap:2rem}
+.article-hero{width:100%;height:400px;object-fit:cover;margin-bottom:1.5rem}
+.article-cat{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:.4rem}
+.article-title{font-family:'Playfair Display',serif;font-size:clamp(1.6rem,3.5vw,2.6rem);font-weight:900;line-height:1.15;margin-bottom:.9rem}
+.byline{display:flex;align-items:center;gap:.85rem;padding:1rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:1.6rem}
+.b-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:#fff;flex-shrink:0}
+.b-name{font-weight:500;font-size:14px}
+.b-meta{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)}
+.article-body{font-size:16px;line-height:1.9;color:#252018}
+.article-body p{margin-bottom:1.4rem}
+.article-body h3{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;margin:2rem 0 .7rem}
+.article-body blockquote{border-left:3px solid var(--gold);padding:1rem 1.5rem;background:var(--cream);margin:1.5rem 0;font-style:italic;font-family:'Playfair Display',serif;font-size:1.05rem}
+.share-row{display:flex;gap:.6rem;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border);flex-wrap:wrap}
+.share-btn{background:var(--cream);border:1px solid var(--border);padding:.45rem .9rem;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;transition:all .2s}
+.share-btn:hover{background:var(--ink);color:var(--paper)}
+
+/* Aside */
+.aside-box{background:var(--cream);border:1px solid var(--border);padding:1.2rem;margin-bottom:1.4rem}
+.aside-box h3{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:.9rem;padding-bottom:.5rem;border-bottom:1px solid var(--border)}
+.aside-item{display:flex;gap:.7rem;margin-bottom:.9rem;cursor:pointer;padding-bottom:.9rem;border-bottom:1px solid var(--border)}
+.aside-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.aside-thumb{width:68px;height:52px;object-fit:cover;flex-shrink:0;background:var(--border)}
+.aside-item h4{font-family:'Playfair Display',serif;font-size:.84rem;font-weight:700;line-height:1.3}
+.aside-item .t{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);margin-top:.25rem}
+
+/* Trending */
+.trend-item{display:flex;align-items:flex-start;gap:1.1rem;padding:1.1rem 0;border-bottom:1px solid var(--border);cursor:pointer}
+.trend-item:hover .trend-title{color:var(--red)}
+.trend-num{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:var(--border);line-height:1;flex-shrink:0;width:38px;text-align:right}
+.trend-cat{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.2rem}
+.trend-title{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;line-height:1.3;transition:color .2s}
+.trend-meta{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:.3rem}
+
+/* Latest */
+.latest-item{display:grid;grid-template-columns:110px 1fr;gap:.9rem;padding:1rem 0;border-bottom:1px solid var(--border);cursor:pointer}
+.latest-item:hover .li-title{color:var(--red)}
+.li-img{height:75px;object-fit:cover;width:100%;background:var(--border)}
+.li-cat{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.2rem}
+.li-title{font-family:'Playfair Display',serif;font-size:.94rem;font-weight:700;line-height:1.3;margin-bottom:.25rem;transition:color .2s}
+.li-meta{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted)}
+
+/* Video */
+.video-card{background:var(--ink);cursor:pointer;transition:transform .2s,box-shadow .2s;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+.video-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.v-thumb{position:relative;height:175px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.v-thumb img{width:100%;height:100%;object-fit:cover;opacity:.65}
+.play-btn{position:absolute;width:48px;height:48px;border-radius:50%;background:rgba(200,16,46,.9);display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:transform .2s}
+.video-card:hover .play-btn{transform:scale(1.1)}
+.v-dur{position:absolute;bottom:.5rem;right:.6rem;background:rgba(0,0,0,.8);color:#fff;font-family:'DM Mono',monospace;font-size:10px;padding:.15rem .4rem}
+.v-body{padding:.9rem;color:var(--paper)}
+.v-cat{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:.25rem}
+.v-title{font-family:'Playfair Display',serif;font-size:.93rem;font-weight:700;line-height:1.25;margin-bottom:.35rem}
+.v-meta{font-family:'DM Mono',monospace;font-size:9px;color:rgba(255,255,255,.4)}
+
+/* Gallery */
+.gal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.gal-item{position:relative;overflow:hidden;cursor:pointer;aspect-ratio:4/3}
+.gal-item img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.gal-item:hover img{transform:scale(1.07)}
+.gal-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7),transparent 55%);opacity:0;transition:opacity .3s;display:flex;align-items:flex-end;padding:.85rem}
+.gal-item:hover .gal-ov{opacity:1}
+.gal-ov p{color:#fff;font-size:12px;font-family:'DM Mono',monospace}
+.gal-item.large{grid-column:span 2;grid-row:span 2}
+
+/* Comments */
+.comment{display:flex;gap:.9rem;padding:1.1rem 0;border-bottom:1px solid var(--border)}
+.comment:last-child{border-bottom:none}
+.cm-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-weight:700;font-size:14px;flex-shrink:0;color:#fff}
+.cm-author{font-weight:500;font-size:14px}
+.cm-date{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:.35rem}
+.cm-text{font-size:14px;line-height:1.7;color:#252018}
+.cm-actions{display:flex;gap:.9rem;margin-top:.45rem}
+.cm-actions button{background:none;border:none;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--muted);transition:color .2s}
+.cm-actions button:hover{color:var(--red)}
+
+/* Author */
+.author-hero{background:var(--ink);padding:3rem 1.5rem;margin:-2rem -1rem 2.5rem;display:flex;align-items:center;gap:2rem;flex-wrap:wrap}
+.auth-av-lg{width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:700;color:#fff;flex-shrink:0;border:4px solid var(--gold);overflow:hidden}
+.auth-info{color:var(--paper);max-width:580px}
+.auth-beat{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:.35rem}
+.auth-info h1{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;margin-bottom:.35rem}
+.auth-info p{color:var(--muted);font-size:14px;line-height:1.7}
+.auth-social{display:flex;gap:.6rem;margin-top:.9rem;flex-wrap:wrap}
+.auth-social a{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);padding:.35rem .85rem;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--paper);cursor:pointer;transition:all .2s}
+.auth-social a:hover{background:var(--red);border-color:var(--red)}
+
+/* Team */
+.team-card{text-align:center;padding:1.5rem;background:var(--cream);border:1px solid var(--border)}
+.team-av{width:68px;height:68px;border-radius:50%;margin:0 auto .7rem;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:#fff}
+.team-card h4{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;margin-bottom:.15rem}
+.team-card .role{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+
+/* FAQ */
+.faq-item{border-bottom:1px solid var(--border)}
+.faq-q{display:flex;justify-content:space-between;align-items:center;padding:1.1rem 0;cursor:pointer;font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;gap:1rem}
+.faq-icon{font-size:1.2rem;color:var(--muted);transition:transform .3s;flex-shrink:0}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease;font-size:14px;color:var(--muted);line-height:1.75}
+.faq-a.open{max-height:300px;padding-bottom:1.1rem}
+.faq-icon.open{transform:rotate(45deg);color:var(--red)}
+
+/* Contact */
+.contact-method{display:flex;align-items:flex-start;gap:.9rem;margin-bottom:1.1rem}
+.ci{width:38px;height:38px;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.ci-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:.15rem}
+.ci-val{font-size:14px;font-weight:500}
+
+/* Policy */
+.policy{max-width:760px}
+.policy h2{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:700;margin:2rem 0 .7rem}
+.policy p,.policy li{font-size:14px;color:#252018;line-height:1.85;margin-bottom:.7rem}
+.policy ul{padding-left:1.4rem;margin-bottom:.9rem}
+.policy li{margin-bottom:.35rem}
+.toc{background:var(--cream);border:1px solid var(--border);padding:1.4rem;margin-bottom:2.5rem}
+.toc h3{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:.7rem}
+.toc a{display:block;font-size:13px;color:var(--red);margin-bottom:.3rem;cursor:pointer}
+
+/* Search */
+.search-hero{background:var(--ink);padding:3rem 1rem;margin:-2rem -1rem 2.5rem;text-align:center}
+.search-hero h1{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:900;color:var(--paper);margin-bottom:1.2rem}
+.search-big{display:flex;max-width:620px;margin:0 auto;border:2px solid var(--gold)}
+.search-big input{flex:1;background:rgba(255,255,255,.07);border:none;padding:.9rem 1.1rem;font-family:'DM Sans',sans-serif;font-size:16px;color:var(--paper);outline:none}
+.search-big input::placeholder{color:rgba(255,255,255,.3)}
+.search-big button{background:var(--red);color:#fff;border:none;padding:.9rem 1.3rem;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+.sr{display:flex;gap:1.1rem;padding:1.1rem 0;border-bottom:1px solid var(--border);cursor:pointer}
+.sr:hover .sr-title{color:var(--red)}
+.sr-img{width:95px;height:72px;object-fit:cover;flex-shrink:0;background:var(--border)}
+.sr-cat{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.2rem}
+.sr-title{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;line-height:1.3;transition:color .2s;margin-bottom:.3rem}
+.sr-exc{font-size:13px;color:var(--muted);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sr-meta{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:.35rem}
+
+/* Filter btns */
+.filter-btn{background:var(--cream);border:1px solid var(--border);padding:.3rem .85rem;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;transition:all .2s}
+.filter-btn.active,.filter-btn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* Forms */
+.form-card{background:var(--cream);border:1px solid var(--border);padding:2.25rem;max-width:500px;margin:2rem auto}
+.form-card h2{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:900;margin-bottom:.35rem}
+.form-card>p{color:var(--muted);font-size:13px;margin-bottom:1.5rem}
+.field{display:flex;flex-direction:column;gap:.35rem;margin-bottom:.9rem}
+.field label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.field input,.field select,.field textarea{background:var(--paper);border:1px solid var(--border);padding:.6rem .8rem;font-size:14px;color:var(--ink);transition:border-color .2s;border-radius:0}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--gold)}
+.field textarea{resize:vertical;min-height:110px}
+.btn-primary{background:var(--red);color:#fff;border:none;padding:.8rem 2rem;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;width:100%;transition:background .2s;margin-top:.4rem}
+.btn-primary:hover{background:#a50d25}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed}
+.btn-outline{background:none;border:1px solid var(--border);padding:.65rem 1.4rem;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;transition:all .2s}
+.btn-outline:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.divider{display:flex;align-items:center;gap:.9rem;margin:1.1rem 0;color:var(--muted);font-family:'DM Mono',monospace;font-size:10px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.form-link{text-align:center;margin-top:.9rem;font-size:13px;color:var(--muted)}
+.form-link a{color:var(--red);cursor:pointer}
+.social-btns{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:.9rem}
+.social-btn{background:var(--paper);border:1.5px solid var(--border);padding:.65rem .9rem;font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:.55rem;transition:all .2s;color:var(--ink)}
+.g-btn{border-color:#dadce0;background:#fff}.g-btn:hover{border-color:#4285F4;background:#f6f8ff;box-shadow:0 2px 8px rgba(66,133,244,.15)}
+.a-btn{background:#000;color:#fff;border-color:#000}.a-btn:hover{background:#1c1c1c}
+/* pass strength */
+.ps-bar{height:4px;background:var(--border);margin-top:.4rem;overflow:hidden}
+.ps-fill{height:100%;width:0;transition:width .3s,background .3s}
+.ps-label{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);margin-top:.2rem}
+
+/* Profile */
+.profile-hdr{background:var(--ink);color:var(--paper);padding:2.5rem;display:flex;align-items:center;gap:1.75rem;margin:-2rem -1rem 2rem;flex-wrap:wrap}
+.pf-avatar{width:90px;height:90px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:700;color:#fff;flex-shrink:0;border:3px solid var(--gold);cursor:pointer;position:relative;overflow:hidden;transition:filter .2s}
+.pf-avatar:hover{filter:brightness(.7)}
+.pf-avatar:hover::after{content:'📷';position:absolute;font-size:1.4rem}
+.pf-stats{display:flex;gap:1.75rem;margin-top:.85rem;flex-wrap:wrap}
+.stat-n{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900}
+.stat-l{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.profile-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:1.5rem}
+.ptab{background:none;border:none;border-bottom:2px solid transparent;padding:.7rem 1.15rem;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);transition:all .2s;margin-bottom:-1px}
+.ptab.active,.ptab:hover{color:var(--ink);border-bottom-color:var(--red)}
+/* toggle */
+.toggle{width:46px;height:26px;border-radius:13px;cursor:pointer;position:relative;transition:background .25s;flex-shrink:0}
+.toggle-knob{width:20px;height:20px;background:#fff;border-radius:50%;position:absolute;top:3px;transition:left .25s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+
+/* MODALS */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(4px);animation:fadeIn .2s ease}
+.modal{background:var(--paper);width:100%;max-width:580px;max-height:92vh;overflow-y:auto;position:relative;animation:popUp .25s ease}
+.modal-hdr{background:var(--ink);color:var(--paper);padding:1.4rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:1}
+.modal-hdr h2{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900}
+.modal-hdr .sub{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:.2rem}
+.modal-x{background:rgba(255,255,255,.12);border:none;color:#fff;width:32px;height:32px;font-size:1.1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s;flex-shrink:0}
+.modal-x:hover{background:var(--red)}
+.modal-body{padding:2rem}
+.ep-msg{margin-top:1rem;padding:.7rem 1rem;font-size:13px;display:none}
+.ep-msg.ok{background:rgba(52,168,83,.1);border-left:3px solid #34A853;color:#0e7a4e}
+.ep-msg.err{background:rgba(200,16,46,.1);border-left:3px solid var(--red);color:var(--red)}
+
+/* Article read modal */
+.art-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:2000;display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow-y:auto;backdrop-filter:blur(4px);animation:fadeIn .2s ease}
+.art-modal{background:var(--paper);max-width:750px;width:100%;margin:auto;animation:popUp .25s ease;position:relative}
+
+/* OAuth popup */
+.oauth-pop{background:#fff;border-radius:12px;width:370px;max-width:95vw;box-shadow:0 24px 70px rgba(0,0,0,.3);overflow:hidden;animation:popUp .22s ease}
+.oauth-hdr{padding:1.4rem 1.5rem .9rem;border-bottom:1px solid #eee;display:flex;align-items:center;gap:.7rem}
+.oauth-hdr h3{font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:600;color:#202124}
+.oauth-hdr p{font-size:11px;color:#5f6368;margin-top:.05rem}
+.oauth-accs{padding:.6rem}
+.oauth-acc{display:flex;align-items:center;gap:.7rem;padding:.8rem .9rem;border-radius:8px;cursor:pointer;transition:background .15s;border:1.5px solid transparent}
+.oauth-acc:hover{background:#f1f3ff;border-color:#4285F4}
+.oauth-acc.apple-acc:hover{background:#f5f5f5;border-color:#000}
+.oauth-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.95rem;flex-shrink:0;color:#fff}
+.oauth-ai .name{font-size:13.5px;font-weight:500;color:#202124}
+.oauth-ai .email{font-size:11.5px;color:#5f6368}
+.oauth-other{display:flex;align-items:center;gap:.7rem;padding:.7rem .9rem;border-radius:8px;cursor:pointer;color:#1a73e8;font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;transition:background .15s}
+.oauth-other:hover{background:#f1f3ff}
+.oauth-foot{padding:.7rem 1.5rem .9rem;border-top:1px solid #eee;font-size:11px;color:#5f6368;text-align:center}
+.o-spin{width:32px;height:32px;border:3px solid #eee;border-top-color:#4285F4;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto .9rem}
+.o-spin.apple{border-top-color:#000}
+
+/* Forgot password */
+.forgot-pop{background:var(--paper);width:400px;max-width:95vw;padding:2rem;box-shadow:0 24px 70px rgba(0,0,0,.3);animation:popUp .22s ease}
+
+/* Toast */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--ink);color:var(--paper);padding:.9rem 1.4rem;font-family:'DM Mono',monospace;font-size:11px;z-index:9999;transform:translateX(160px);opacity:0;transition:all .3s;border-left:3px solid var(--gold);max-width:300px;animation:none;pointer-events:none}
+.toast.show{transform:translateX(0);opacity:1}
+
+/* Footer */
+footer{background:var(--ink);color:var(--muted);padding:3rem 1rem 1.5rem;margin-top:4rem}
+.footer-inner{max-width:1280px;margin:auto}
+.footer-grid{display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr;gap:2rem;margin-bottom:2rem}
+.f-logo{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;background:linear-gradient(135deg,#fff,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.5rem;cursor:pointer}
+.footer-grid p{font-size:13px;line-height:1.7}
+.footer-col h4{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--paper);margin-bottom:.7rem}
+.footer-col a{display:block;font-size:13px;margin-bottom:.35rem;cursor:pointer;transition:color .2s}
+.footer-col a:hover{color:var(--gold)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:1.2rem;display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:10px;flex-wrap:wrap;gap:.5rem}
+
+@media(max-width:900px){
+  .hero-wrap,.article-grid,.footer-grid{grid-template-columns:1fr}
+  .hero-main{border-right:none;border-bottom:1px solid var(--border)}
+  .gal-grid{grid-template-columns:repeat(2,1fr)}
+  .gal-item.large{grid-column:span 1;grid-row:span 1}
+}
+@media(max-width:600px){
+  .grid2,.grid3,.grid4{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr}
+  .gal-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<header class="masthead">
+  <div class="mast-date" id="live-date"></div>
+  <div class="mast-logo" onclick="nav('home')">NEWSWAVE</div>
+  <div class="mast-tag">Honest · Independent · Now</div>
+</header>
+<div class="ticker-bar"><span class="ticker-inner" id="ticker"></span></div>
+
+<!-- NAV -->
+<nav class="main-nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="nav('home')">Home</button>
+    <button class="nav-btn" onclick="nav('category','World')">World</button>
+    <button class="nav-btn" onclick="nav('category','Technology')">Tech</button>
+    <button class="nav-btn" onclick="nav('category','Science')">Science</button>
+    <button class="nav-btn" onclick="nav('category','Business')">Business</button>
+    <button class="nav-btn" onclick="nav('category','Culture')">Culture</button>
+    <button class="nav-btn" onclick="nav('trending')">🔥 Trending</button>
+    <button class="nav-btn" onclick="nav('latest')">⚡ Latest</button>
+    <button class="nav-btn" onclick="nav('video')">▶ Video</button>
+    <button class="nav-btn" onclick="nav('gallery')">📷 Gallery</button>
+    <div class="nav-right">
+      <div class="search-wrap">
+        <span class="si">🔍</span>
+        <input class="nav-search" type="text" placeholder="Search…" id="nav-search-input" onkeydown="if(event.key==='Enter'){nav('search',this.value)}">
+      </div>
+      <div id="nav-auth-area" style="display:flex;gap:.5rem">
+        <button class="btn-sm" onclick="nav('login')">Login</button>
+        <button class="btn-sm filled" onclick="nav('register')">Sign Up</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ════════════ PAGES ════════════ -->
+
+<!-- 1. HOME -->
+<div class="page active" id="page-home">
+  <div class="hero-wrap" id="home-hero"></div>
+  <div class="sec-head"><span class="tag r">TODAY</span><h2>Top Stories</h2></div>
+  <div class="grid3" id="home-grid" style="margin-bottom:2.5rem"></div>
+  <div class="sec-head"><span class="tag g">TRENDING</span><h2>Most Read</h2></div>
+  <div id="home-trending" style="margin-bottom:2.5rem"></div>
+  <div class="sec-head"><span class="tag">OPINION</span><h2>Voices</h2></div>
+  <div class="grid2" id="home-opinion"></div>
+</div>
+
+<!-- 2. CATEGORY -->
+<div class="page" id="page-category">
+  <div class="pg-header">
+    <div class="ph-sub" id="cat-sub">Category</div>
+    <h1 id="cat-title">News</h1>
+    <p id="cat-desc"></p>
+  </div>
+  <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem" id="cat-filters"></div>
+  <div class="grid3" id="cat-grid"></div>
+</div>
+
+<!-- 3. SINGLE ARTICLE -->
+<div class="page" id="page-single">
+  <div class="article-grid">
+    <div id="article-main"></div>
+    <aside id="article-aside"></aside>
+  </div>
+</div>
+
+<!-- 4. ABOUT -->
+<div class="page" id="page-about">
+  <div class="pg-header"><div class="ph-sub">Who We Are</div><h1>About NEWSWAVE</h1><p>Independent journalism powered by curiosity and integrity</p></div>
+  <div class="grid2" style="align-items:start;margin-bottom:3rem;gap:2.5rem">
+    <div>
+      <div class="sec-head"><span class="tag">MISSION</span><h2>Our Story</h2></div>
+      <p style="font-size:15px;line-height:1.85;color:#252018;margin-bottom:1rem">NEWSWAVE was founded in 2020 by veteran journalists tired of sensationalism. We believe the world deserves news that is verified, contextualised, and free from algorithmic manipulation.</p>
+      <p style="font-size:15px;line-height:1.85;color:#252018;margin-bottom:1rem">Today we reach 12 million readers across 90 countries, with bureaus in New York, London, Nairobi, and Singapore. Our commitment is simple: the truth, completely.</p>
+      <p style="font-size:15px;line-height:1.85;color:#252018">We are independently owned and carry no advertising from political parties or state-affiliated entities. Our revenue comes from reader subscriptions and ethical partnerships.</p>
+    </div>
+    <div style="background:var(--ink);padding:2.5rem;color:var(--paper)">
+      <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:1rem">By The Numbers</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+        ${[['12M','Monthly Readers'],['90+','Countries'],['180','Journalists'],['4','Global Bureaus']].map(([n,l])=>`<div><div style="font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:900">${n}</div><div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px">${l}</div></div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="sec-head"><span class="tag">VALUES</span><h2>What We Stand For</h2></div>
+  <div class="grid4" style="margin-bottom:3rem">
+    ${[['🔍','Truth First','Every story verified by at least two independent sources.'],['⚖️','Balance','All sides of complex issues presented fairly.'],['🔒','Independence','No government or corporation influences our editorial.'],['🌍','Global View','Local stories with international context, from the ground.']].map(([i,t,d])=>`<div style="padding:1.4rem;border-left:3px solid var(--gold);background:var(--cream)"><div style="font-size:1.6rem;margin-bottom:.5rem">${i}</div><h4 style="font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;margin-bottom:.3rem">${t}</h4><p style="font-size:13px;color:var(--muted);line-height:1.6">${d}</p></div>`).join('')}
+  </div>
+  <div class="sec-head"><span class="tag">PEOPLE</span><h2>Our Team</h2></div>
+  <div class="grid4">
+    ${[['A','Anika Patel','Editor in Chief','#c8102e'],['F','Felix Ramos','Tech Editor','#1a4fa8'],['L','Dr. Lena Hoffman','Science Correspondent','#0e7a4e'],['O','Omar Al-Rashid','Markets Editor','#7c3aed'],['S','Sophie Marchetti','Arts & Culture','#d97706'],['Y','Yara Mendez','Contributing Editor','#0891b2'],['J','James Kwok','Media Columnist','#be185d'],['M','Maria Santos','Photo Editor','#059669']].map(([l,n,r,c])=>`<div class="team-card"><div class="team-av" style="background:${c}">${l}</div><h4>${n}</h4><div class="role">${r}</div></div>`).join('')}
+  </div>
+</div>
+
+<!-- 5. CONTACT -->
+<div class="page" id="page-contact">
+  <div class="pg-header"><div class="ph-sub">Get In Touch</div><h1>Contact Us</h1><p>Tips, corrections, partnerships, or just a hello</p></div>
+  <div style="display:grid;grid-template-columns:1fr 320px;gap:2.5rem" class="contact-grid-wrap">
+    <div class="form-card" style="max-width:100%;margin:0">
+      <h2>Send a Message</h2>
+      <p>We respond to all messages within 24 hours on business days.</p>
+      <div class="grid2"><div class="field"><label>First Name</label><input type="text" placeholder="Jane"></div><div class="field"><label>Last Name</label><input type="text" placeholder="Smith"></div></div>
+      <div class="field"><label>Email</label><input type="email" placeholder="jane@example.com"></div>
+      <div class="field"><label>Subject</label><select><option>News Tip</option><option>Correction</option><option>Partnership</option><option>Press Enquiry</option><option>Other</option></select></div>
+      <div class="field"><label>Message</label><textarea placeholder="Your message…" style="min-height:130px"></textarea></div>
+      <button class="btn-primary" onclick="showMsg(this,'Message sent! We\'ll be in touch soon. ✓')">Send Message →</button>
+    </div>
+    <div>
+      <div class="aside-box">
+        <h3>Contact Methods</h3>
+        <div class="contact-method"><div class="ci">✉</div><div><div class="ci-lbl">Editorial</div><div class="ci-val">editorial@newswave.com</div></div></div>
+        <div class="contact-method"><div class="ci">🔒</div><div><div class="ci-lbl">Secure Tips</div><div class="ci-val">tips@newswave.com</div></div></div>
+        <div class="contact-method"><div class="ci">📞</div><div><div class="ci-lbl">Newsroom</div><div class="ci-val">+1 (212) 555-0147</div></div></div>
+        <div class="contact-method"><div class="ci">📍</div><div><div class="ci-lbl">HQ</div><div class="ci-val">350 Fifth Ave, New York</div></div></div>
+      </div>
+      <div class="aside-box"><h3>Bureaus</h3><p style="font-size:13px;color:var(--muted);line-height:1.8">🇬🇧 London · 🇰🇪 Nairobi<br>🇸🇬 Singapore · 🇫🇷 Paris</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- 6. SEARCH -->
+<div class="page" id="page-search">
+  <div class="search-hero">
+    <h1>Search Stories</h1>
+    <div class="search-big">
+      <input type="text" placeholder="Search for anything…" id="sp-input" oninput="renderSearch(this.value)">
+      <button onclick="renderSearch(document.getElementById('sp-input').value)">Search</button>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;margin-bottom:1.2rem">
+    <div style="display:flex;gap:.4rem;flex-wrap:wrap" id="sp-filters"></div>
+    <div id="sp-count" style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)"></div>
+  </div>
+  <div id="sp-results"></div>
+</div>
+
+<!-- 7. PRIVACY -->
+<div class="page" id="page-privacy">
+  <div class="pg-header"><div class="ph-sub">Legal</div><h1>Privacy Policy</h1><p>Last updated: March 1, 2026</p></div>
+  <div class="policy">
+    <div class="toc"><h3>Table of Contents</h3><a>1. Information We Collect</a><a>2. How We Use Your Information</a><a>3. Cookies &amp; Tracking</a><a>4. Data Sharing</a><a>5. Your Rights</a><a>6. Data Retention</a><a>7. Contact</a></div>
+    <h2>1. Information We Collect</h2><p>We collect information you provide directly to us when you create an account, subscribe to our newsletter, or contact us — including your name, email address, and any other information you choose to provide. We also automatically collect log data, device information, and approximate location.</p>
+    <h2>2. How We Use Your Information</h2><ul><li>To provide, maintain, and improve our services</li><li>To send you news digests and newsletters (with consent)</li><li>To respond to comments and questions</li><li>To monitor and analyse usage patterns</li><li>To detect and prevent fraud</li><li>To comply with legal obligations</li></ul>
+    <h2>3. Cookies &amp; Tracking</h2><p>We use cookies and similar tracking technologies to track activity on our service. You can instruct your browser to refuse all cookies or indicate when a cookie is being sent.</p>
+    <h2>4. Data Sharing</h2><p>We do not sell, trade, or transfer your personally identifiable information to outside parties without your consent, except as described in this policy. Trusted third parties who assist us in operating our website agree to keep this information confidential.</p>
+    <h2>5. Your Rights</h2><p>Depending on your location, you may have the right to access, correct, or delete your personal data. To exercise these rights, contact privacy@newswave.com.</p>
+    <h2>6. Data Retention</h2><p>We retain personal data for as long as necessary to provide our services, unless a longer retention period is required by law.</p>
+    <h2>7. Contact</h2><p>Questions? Contact our Data Protection Officer at privacy@newswave.com or write to NEWSWAVE, 350 Fifth Ave, New York, NY 10118.</p>
+  </div>
+</div>
+
+<!-- 8. TERMS -->
+<div class="page" id="page-terms">
+  <div class="pg-header"><div class="ph-sub">Legal</div><h1>Terms &amp; Conditions</h1><p>Last updated: March 1, 2026</p></div>
+  <div class="policy">
+    <div class="toc"><h3>Table of Contents</h3><a>1. Acceptance of Terms</a><a>2. Use of Service</a><a>3. Intellectual Property</a><a>4. User Content</a><a>5. Prohibited Conduct</a><a>6. Disclaimer of Warranties</a><a>7. Limitation of Liability</a></div>
+    <h2>1. Acceptance of Terms</h2><p>By accessing and using NEWSWAVE, you accept and agree to be bound by these terms. If you do not agree, please do not use this service.</p>
+    <h2>2. Use of Service</h2><p>NEWSWAVE grants you a limited, non-exclusive, non-transferable license to access our services for personal, non-commercial purposes. You agree not to reproduce or sell any portion of our service without express written permission.</p>
+    <h2>3. Intellectual Property</h2><p>All content on NEWSWAVE — including text, photographs, graphics, and video — is protected by copyright owned by NEWSWAVE or its content suppliers. Unauthorised reproduction is strictly prohibited.</p>
+    <h2>4. User Content</h2><p>By submitting content to NEWSWAVE, you grant us a worldwide, non-exclusive, royalty-free license to use, reproduce, and publish that content in connection with our services.</p>
+    <h2>5. Prohibited Conduct</h2><ul><li>Posting false, misleading, or defamatory content</li><li>Harassing, threatening, or intimidating other users</li><li>Attempting to gain unauthorised access to our systems</li><li>Using automated tools to scrape content</li><li>Distributing malware or malicious code</li></ul>
+    <h2>6. Disclaimer of Warranties</h2><p>NEWSWAVE is provided "as is" without warranty of any kind. We do not warrant that the service will be uninterrupted or error-free.</p>
+    <h2>7. Limitation of Liability</h2><p>To the fullest extent permitted by law, NEWSWAVE shall not be liable for any indirect, incidental, special, or consequential damages arising from your use of our services.</p>
+  </div>
+</div>
+
+<!-- 9. LOGIN -->
+<div class="page" id="page-login">
+  <div class="form-card">
+    <h2>Welcome Back</h2>
+    <p>Sign in to your NEWSWAVE account.</p>
+    <div class="social-btns">
+      <button class="social-btn g-btn" onclick="oauthFlow('google','login')">
+        <svg width="17" height="17" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.33 2.56 13.22l7.98 6.19C12.43 13.08 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-3.58-13.46-8.91l-7.98 6.19C6.51 42.67 14.62 48 24 48z"/></svg>
+        Continue with Google
+      </button>
+      <button class="social-btn a-btn" onclick="oauthFlow('apple','login')">
+        <svg width="15" height="15" viewBox="0 0 814 1000" fill="white"><path d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.3-164-39.3c-76 0-103.7 40.8-165.9 40.8s-105.7-57.2-155.5-127.4C46 346.8 0 245.7 0 148.9c0-130.9 85.5-200 168.3-200 51.3 0 94.4 33.9 126.2 33.9 30.3 0 79.2-35.9 138.1-35.9 22.9 0 108.2 1.9 168.3 80.2zm-97.1-93.7c-23.5-27.5-58.3-48.7-96.7-48.7-43.2 0-83.1 25.7-106 51.3-20.7 23.5-36.5 59.3-36.5 95.1 0 5.1.6 10.3 1.3 13.5 2.6.3 6.4.6 10.3.6 39.3 0 84.4-24.4 107.3-51.3 22.3-26.1 39.9-61.6 39.9-97.8 0-5.1-.6-10.3-1.3-13.5z"/></svg>
+        Continue with Apple
+      </button>
+    </div>
+    <div class="divider">or continue with email</div>
+    <div class="field"><label>Email Address</label><input type="email" id="li-email" placeholder="you@example.com"></div>
+    <div class="field"><label>Password</label><input type="password" id="li-pass" placeholder="••••••••"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+      <label style="display:flex;align-items:center;gap:.4rem;font-size:13px;color:var(--muted);cursor:pointer"><input type="checkbox" id="li-remember"> Remember me</label>
+      <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--red);cursor:pointer" onclick="showForgot()">Forgot password?</span>
+    </div>
+    <button class="btn-primary" id="li-btn" onclick="doLogin()">Sign In →</button>
+    <div class="form-link">No account? <a onclick="nav('register')">Create one free</a></div>
+  </div>
+</div>
+
+<!-- 10. REGISTER -->
+<div class="page" id="page-register">
+  <div class="form-card">
+    <h2>Join NEWSWAVE</h2>
+    <p>Free account for comments, saved stories, and personalised digests.</p>
+    <div class="social-btns">
+      <button class="social-btn g-btn" onclick="oauthFlow('google','register')">
+        <svg width="17" height="17" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.33 2.56 13.22l7.98 6.19C12.43 13.08 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-3.58-13.46-8.91l-7.98 6.19C6.51 42.67 14.62 48 24 48z"/></svg>
+        Sign up with Google
+      </button>
+      <button class="social-btn a-btn" onclick="oauthFlow('apple','register')">
+        <svg width="15" height="15" viewBox="0 0 814 1000" fill="white"><path d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.3-164-39.3c-76 0-103.7 40.8-165.9 40.8s-105.7-57.2-155.5-127.4C46 346.8 0 245.7 0 148.9c0-130.9 85.5-200 168.3-200 51.3 0 94.4 33.9 126.2 33.9 30.3 0 79.2-35.9 138.1-35.9 22.9 0 108.2 1.9 168.3 80.2zm-97.1-93.7c-23.5-27.5-58.3-48.7-96.7-48.7-43.2 0-83.1 25.7-106 51.3-20.7 23.5-36.5 59.3-36.5 95.1 0 5.1.6 10.3 1.3 13.5 2.6.3 6.4.6 10.3.6 39.3 0 84.4-24.4 107.3-51.3 22.3-26.1 39.9-61.6 39.9-97.8 0-5.1-.6-10.3-1.3-13.5z"/></svg>
+        Sign up with Apple
+      </button>
+    </div>
+    <div class="divider">or sign up with email</div>
+    <div class="grid2">
+      <div class="field"><label>First Name</label><input type="text" id="rg-fname" placeholder="Jane"></div>
+      <div class="field"><label>Last Name</label><input type="text" id="rg-lname" placeholder="Smith"></div>
+    </div>
+    <div class="field"><label>Email</label><input type="email" id="rg-email" placeholder="you@example.com"></div>
+    <div class="field"><label>Username</label><input type="text" id="rg-uname" placeholder="@janesmith"></div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="rg-pass" placeholder="Min 8 characters" oninput="psStrength('rg-ps-fill','rg-ps-lbl',this.value)">
+      <div class="ps-bar"><div class="ps-fill" id="rg-ps-fill"></div></div>
+      <div class="ps-label" id="rg-ps-lbl"></div>
+    </div>
+    <div class="field"><label>Confirm Password</label><input type="password" id="rg-cpass" placeholder="Repeat password"></div>
+    <div style="display:flex;align-items:flex-start;gap:.5rem;margin:.5rem 0 .9rem;font-size:13px;color:var(--muted)">
+      <input type="checkbox" id="rg-agree" style="margin-top:3px;flex-shrink:0">
+      <span>I agree to the <a onclick="nav('terms')" style="color:var(--red);cursor:pointer">Terms</a> and <a onclick="nav('privacy')" style="color:var(--red);cursor:pointer">Privacy Policy</a></span>
+    </div>
+    <button class="btn-primary" id="rg-btn" onclick="doRegister()">Create Account →</button>
+    <div class="form-link">Already have an account? <a onclick="nav('login')">Sign in</a></div>
+  </div>
+</div>
+
+<!-- 11. PROFILE -->
+<div class="page" id="page-profile">
+  <div class="profile-hdr" id="pf-hdr">
+    <div class="pf-avatar" id="pf-av" onclick="document.getElementById('av-file').click()" title="Click to change photo">
+      <span id="pf-av-content">J</span>
+    </div>
+    <input type="file" id="av-file" accept="image/*" style="display:none" onchange="handleAvatarUpload(this)">
+    <div style="flex:1;min-width:0">
+      <h1 id="pf-name" style="font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:900">Jane Smith</h1>
+      <div id="pf-role" style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin:.3rem 0">@janesmith · Member since Jan 2024</div>
+      <p id="pf-bio" style="color:rgba(255,255,255,.65);font-size:14px;line-height:1.6;max-width:480px">Passionate reader of tech and science news. Software engineer by day, news junkie by night.</p>
+      <div class="pf-stats">
+        <div><div class="stat-n">142</div><div class="stat-l">Saved</div></div>
+        <div><div class="stat-n">89</div><div class="stat-l">Comments</div></div>
+        <div><div class="stat-n">12</div><div class="stat-l">Following</div></div>
+      </div>
+    </div>
+    <button class="btn-sm" style="color:var(--paper);border-color:rgba(255,255,255,.3);align-self:flex-start;flex-shrink:0" onclick="openEditProfile()">✏ Edit Profile</button>
+  </div>
+  <div class="profile-tabs">
+    <button class="ptab active" onclick="profileTab(this,'saved')">Saved Stories</button>
+    <button class="ptab" onclick="profileTab(this,'comments')">My Comments</button>
+    <button class="ptab" onclick="profileTab(this,'settings')">Settings</button>
+  </div>
+  <div id="pf-tab-content"></div>
+</div>
+
+<!-- EDIT PROFILE MODAL -->
+<div id="ep-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:4000;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(4px)" onclick="if(event.target===this)closeEP()">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-hdr">
+      <div><div class="sub">Account</div><h2>Edit Profile</h2></div>
+      <button class="modal-x" onclick="closeEP()">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- Avatar row -->
+      <div style="display:flex;align-items:center;gap:1.2rem;padding-bottom:1.5rem;margin-bottom:1.5rem;border-bottom:1px solid var(--border)">
+        <div id="ep-av-prev" style="width:70px;height:70px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700;color:#fff;flex-shrink:0;border:3px solid var(--gold);overflow:hidden">J</div>
+        <div>
+          <div style="font-weight:500;margin-bottom:.25rem">Profile Photo</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:.5rem">JPG, PNG or GIF · Max 5MB</div>
+          <div style="display:flex;gap:.5rem">
+            <button class="btn-outline" style="padding:.35rem .8rem;font-size:10px" onclick="document.getElementById('av-file').click()">Upload</button>
+            <button class="btn-outline" style="padding:.35rem .8rem;font-size:10px" onclick="removeAvatar()">Remove</button>
+          </div>
+        </div>
+      </div>
+      <!-- Name -->
+      <div class="grid2">
+        <div class="field"><label>First Name *</label><input type="text" id="ep-fn" placeholder="Jane"></div>
+        <div class="field"><label>Last Name</label><input type="text" id="ep-ln" placeholder="Smith"></div>
+      </div>
+      <div class="field"><label>Username</label><input type="text" id="ep-un" placeholder="@janesmith"></div>
+      <div class="field"><label>Email *</label><input type="email" id="ep-em" placeholder="jane@example.com"></div>
+      <div class="field"><label>Bio</label><textarea id="ep-bio" placeholder="Tell readers about yourself…" style="min-height:75px;resize:none"></textarea></div>
+      <div class="grid2">
+        <div class="field"><label>Location</label><input type="text" id="ep-loc" placeholder="New York, USA"></div>
+        <div class="field"><label>Website</label><input type="text" id="ep-web" placeholder="https://…"></div>
+      </div>
+      <!-- Password change -->
+      <div style="border-top:1px solid var(--border);padding-top:1.25rem;margin-top:1rem">
+        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem">Change Password <span style="color:var(--border)">(optional)</span></div>
+        <div class="field"><label>Current Password</label><input type="password" id="ep-cp" placeholder="Enter current password"></div>
+        <div class="field">
+          <label>New Password</label>
+          <input type="password" id="ep-np" placeholder="Min 8 characters" oninput="psStrength('ep-ps-fill','ep-ps-lbl',this.value)">
+          <div class="ps-bar"><div class="ps-fill" id="ep-ps-fill"></div></div>
+          <div class="ps-label" id="ep-ps-lbl"></div>
+        </div>
+        <div class="field"><label>Confirm New Password</label><input type="password" id="ep-rp" placeholder="Repeat new password"></div>
+      </div>
+      <!-- Actions -->
+      <div style="display:flex;gap:.75rem;margin-top:1.4rem">
+        <button class="btn-primary" id="ep-save-btn" onclick="saveProfile()" style="flex:1">Save Changes →</button>
+        <button class="btn-outline" onclick="closeEP()">Cancel</button>
+      </div>
+      <div class="ep-msg" id="ep-msg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 12. COMMENTS -->
+<div class="page" id="page-comments">
+  <div class="pg-header"><div class="ph-sub">Discussion</div><h1>Community</h1><p>Join the conversation — respectful debate always welcome</p></div>
+  <div style="max-width:760px">
+    <div class="aside-box" style="margin-bottom:1.5rem">
+      <h3>Leave a Comment</h3>
+      <div class="field"><label>Your Comment</label><textarea id="new-comment-text" placeholder="Share your thoughts…" style="min-height:90px"></textarea></div>
+      <button class="btn-primary" style="width:auto;padding:.65rem 1.4rem" onclick="postComment()">Post Comment →</button>
+    </div>
+    <div id="comments-list"></div>
+  </div>
+</div>
+
+<!-- 13. TRENDING -->
+<div class="page" id="page-trending">
+  <div class="pg-header"><div class="ph-sub">🔥 Hot Right Now</div><h1>Trending Stories</h1><p>Most-read stories in the last 24 hours</p></div>
+  <div style="display:grid;grid-template-columns:1fr 280px;gap:2rem">
+    <div id="trending-list"></div>
+    <aside>
+      <div class="aside-box"><h3>Trending Topics</h3><div id="trend-tags" style="display:flex;flex-wrap:wrap;gap:.4rem"></div></div>
+      <div class="aside-box" style="margin-top:1.25rem"><h3>Most Liked</h3><div id="most-liked"></div></div>
+    </aside>
+  </div>
+</div>
+
+<!-- 14. LATEST -->
+<div class="page" id="page-latest">
+  <div class="pg-header"><div class="ph-sub">⚡ Live Feed</div><h1>Latest News</h1><p>Breaking stories as they happen</p></div>
+  <div style="display:grid;grid-template-columns:1fr 260px;gap:2rem">
+    <div>
+      <div style="background:var(--cream);border:1px solid var(--border);padding:.6rem 1rem;margin-bottom:1.1rem;display:flex;align-items:center;gap:.65rem">
+        <span style="width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block;animation:pulse 1.5s infinite;flex-shrink:0"></span>
+        <span style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--red)">Live Updates</span>
+        <span id="live-time" style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-left:auto"></span>
+      </div>
+      <div id="latest-list"></div>
+    </div>
+    <aside>
+      <div class="aside-box"><h3>Filter by Category</h3><div id="latest-cat-btns" style="display:flex;flex-direction:column;gap:.35rem"></div></div>
+    </aside>
+  </div>
+</div>
+
+<!-- 15. VIDEO -->
+<div class="page" id="page-video">
+  <div class="pg-header"><div class="ph-sub">▶ Video</div><h1>Video News</h1><p>Breaking news, documentaries, and exclusive interviews</p></div>
+  <div class="sec-head"><span class="tag r">FEATURED</span><h2>Top Video</h2></div>
+  <div style="position:relative;height:360px;overflow:hidden;margin-bottom:2.5rem;cursor:pointer;background:var(--ink)" onclick="toast('▶ Playing: Global Climate Summit — Live Coverage')">
+    <img src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=1200&q=80" style="width:100%;height:100%;object-fit:cover;opacity:.5;position:absolute">
+    <div style="position:relative;z-index:1;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1rem;color:#fff;text-align:center;padding:1rem">
+      <div style="width:72px;height:72px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:1.8rem;transition:transform .2s" onmouseover="this.style.transform='scale(1.12)'" onmouseout="this.style.transform=''">▶</div>
+      <div style="font-family:'Playfair Display',serif;font-size:clamp(1.2rem,3vw,1.8rem);font-weight:700;max-width:560px">Global Climate Summit — Live Special Coverage</div>
+      <div style="font-family:'DM Mono',monospace;font-size:11px;color:rgba(255,255,255,.55)">1:24:38 · March 10, 2026 · World</div>
+    </div>
+  </div>
+  <div class="sec-head"><span class="tag">MORE VIDEOS</span><h2>Latest</h2></div>
+  <div class="grid4" id="video-grid"></div>
+</div>
+
+<!-- 16. GALLERY -->
+<div class="page" id="page-gallery">
+  <div class="pg-header"><div class="ph-sub">📷 Visual Stories</div><h1>Photo Gallery</h1><p>Powerful photography from our award-winning photojournalists</p></div>
+  <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.4rem" id="gal-filters">
+    <button class="filter-btn active" onclick="galFilter(this,'All')">All</button>
+    <button class="filter-btn" onclick="galFilter(this,'World')">World</button>
+    <button class="filter-btn" onclick="galFilter(this,'Science')">Science</button>
+    <button class="filter-btn" onclick="galFilter(this,'Culture')">Culture</button>
+    <button class="filter-btn" onclick="galFilter(this,'Nature')">Nature</button>
+  </div>
+  <div class="gal-grid" id="gal-grid"></div>
+</div>
+
+<!-- 17. AUTHOR -->
+<div class="page" id="page-author">
+  <div class="author-hero">
+    <div class="auth-av-lg" id="au-avatar">A</div>
+    <div class="auth-info">
+      <div class="auth-beat" id="au-beat">World Affairs</div>
+      <h1 id="au-name">Anika Patel</h1>
+      <p id="au-bio">Senior Correspondent covering global politics, climate, and international relations.</p>
+      <div class="auth-social">
+        <a onclick="toast('Opening Twitter/X…')">𝕏 Twitter</a>
+        <a onclick="toast('Opening LinkedIn…')">in LinkedIn</a>
+        <a onclick="toast('Email copied!')">✉ Email</a>
+      </div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 270px;gap:2rem">
+    <div><div class="sec-head"><span class="tag">BY THIS AUTHOR</span><h2>Articles</h2></div><div id="au-articles"></div></div>
+    <aside id="au-aside"></aside>
+  </div>
+</div>
+
+<!-- 18. FAQ -->
+<div class="page" id="page-faq">
+  <div class="pg-header"><div class="ph-sub">Help Center</div><h1>FAQ</h1><p>Everything you need to know about NEWSWAVE</p></div>
+  <div style="display:grid;grid-template-columns:1fr 260px;gap:2rem">
+    <div>
+      <div class="sec-head"><span class="tag">GENERAL</span><h2>About NEWSWAVE</h2></div>
+      <div id="faq-general"></div>
+      <div class="sec-head" style="margin-top:2rem"><span class="tag">ACCOUNT</span><h2>Your Account</h2></div>
+      <div id="faq-account"></div>
+      <div class="sec-head" style="margin-top:2rem"><span class="tag">JOURNALISM</span><h2>Our Content</h2></div>
+      <div id="faq-content"></div>
+    </div>
+    <aside>
+      <div class="aside-box"><h3>Still Need Help?</h3><p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.7">Can't find your answer? Our team is here.</p><button class="btn-outline" style="width:100%" onclick="nav('contact')">Contact Us →</button></div>
+      <div class="aside-box" style="margin-top:1rem"><h3>Quick Links</h3><a onclick="nav('privacy')" style="display:block;font-size:13px;color:var(--red);margin-bottom:.4rem;cursor:pointer">Privacy Policy</a><a onclick="nav('terms')" style="display:block;font-size:13px;color:var(--red);cursor:pointer">Terms &amp; Conditions</a></div>
+    </aside>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div><div class="f-logo" onclick="nav('home')">NEWSWAVE</div><p>Independent journalism for the curious mind. Verified facts, global perspectives, no agenda.</p></div>
+      <div class="footer-col"><h4>Sections</h4><a onclick="nav('category','World')">World</a><a onclick="nav('category','Technology')">Technology</a><a onclick="nav('category','Science')">Science</a><a onclick="nav('category','Business')">Business</a><a onclick="nav('category','Culture')">Culture</a></div>
+      <div class="footer-col"><h4>Features</h4><a onclick="nav('trending')">Trending</a><a onclick="nav('latest')">Latest News</a><a onclick="nav('video')">Video</a><a onclick="nav('gallery')">Gallery</a><a onclick="nav('search','')">Search</a></div>
+      <div class="footer-col"><h4>Company</h4><a onclick="nav('about')">About Us</a><a onclick="nav('contact')">Contact</a><a onclick="nav('faq')">FAQ</a><a onclick="nav('privacy')">Privacy Policy</a><a onclick="nav('terms')">Terms &amp; Conditions</a></div>
+    </div>
+    <div class="footer-bottom"><div>© 2026 <span style="color:var(--red)">NEWSWAVE</span> · All rights reserved</div><div>Honest · Independent · Now</div></div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<!-- ════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════ -->
+<script>
+/* ── DATA ─────────────────────────────────── */
+const ARTICLES = [
+  {id:1,title:"Global Leaders Convene for Emergency Climate Summit in Geneva",cat:"World",author:"Anika Patel",role:"Senior Correspondent",date:"March 10, 2026",rt:"5 min",likes:284,views:124000,img:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=900&q=80",exc:"World leaders from 80 nations gathered in an unprecedented emergency session to address accelerating climate tipping points, with binding commitments expected by week's end.",body:`<p>GENEVA — Eighty heads of state descended on the Palais des Nations on Monday as scientists warned the window for decisive climate action is rapidly closing. The summit, called with just two weeks' notice after a series of record-breaking disasters, opened with stark projections from the IPCC.</p><h3>What's at Stake</h3><p>Key negotiations centre on a proposed $2 trillion annual fund — three times larger than previous commitments — to be distributed among developing nations bearing the heaviest burden of climate disruption.</p><blockquote>"We are no longer speaking in decades. The feedback loops we warned about are already activating." — Dr. Yuna Sato, IPCC</blockquote><p>An agreement is expected by Thursday. Analysts say anything short of binding national targets will be seen as failure by a public increasingly impatient with incremental pledges.</p>`,breaking:true,color:"#1a4fa8"},
+  {id:2,title:"Quantum Internet Node Achieves First Intercontinental Entanglement",cat:"Technology",author:"Felix Ramos",role:"Tech Editor",date:"March 9, 2026",rt:"4 min",likes:412,views:189000,img:"https://images.unsplash.com/photo-1518770660439-4636190af475?w=900&q=80",exc:"Researchers demonstrated stable quantum entanglement between nodes in Amsterdam and Tokyo — a milestone that could birth an unhackable global communications network.",body:`<p>In a result described by physicists as "a decade ahead of schedule," teams at TU Delft and the University of Tokyo maintained quantum entanglement over 9,000 kilometres for a record 47 minutes on Friday.</p><h3>Why It Matters</h3><p>A functional quantum internet would render current encryption obsolete while enabling theoretically unbreakable communications. Financial institutions and defence agencies are watching closely.</p><p>The experiment used a relay satellite launched last September. A public demonstration is planned for the International Quantum Computing Conference in Singapore next month.</p>`,breaking:false,color:"#7c3aed"},
+  {id:3,title:"Microplastics Discovered in Human Bone Marrow for the First Time",cat:"Science",author:"Dr. Lena Hoffman",role:"Science Correspondent",date:"March 9, 2026",rt:"6 min",likes:895,views:430000,img:"https://images.unsplash.com/photo-1576086213369-97a306d36557?w=900&q=80",exc:"A landmark study finds microplastic particles in bone marrow samples from 94% of subjects, raising urgent questions about long-term haematological health.",body:`<p>Scientists at the Barcelona Institute for Global Health published findings Tuesday showing microplastic particles in bone marrow samples taken from 94 of 100 subjects. The study is the first to confirm systemic penetration into haematopoietic tissue — the site of blood cell production.</p><h3>The Findings</h3><p>The most common particles identified were polyethylene and polypropylene fragments under two micrometres, consistent with food packaging and synthetic textiles.</p><blockquote>"We are not in a position to say these particles are causing harm. But we are in a position to say this demands urgent follow-up." — Dr. Miriam Voss</blockquote><p>The WHO is convening a panel to assess the findings within 90 days.</p>`,breaking:false,color:"#0e7a4e"},
+  {id:4,title:"Stock Markets Surge as Central Banks Signal Coordinated Rate Cuts",cat:"Business",author:"Omar Al-Rashid",role:"Markets Editor",date:"March 10, 2026",rt:"3 min",likes:173,views:98000,img:"https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=900&q=80",exc:"Global equities posted their strongest single-day gains in two years after the Fed, ECB, and Bank of Japan hinted at synchronised cuts beginning in April.",body:`<p>Markets erupted higher on Tuesday after officials from three of the world's largest central banks used nearly identical language in separate speeches to signal a synchronised loosening cycle. The S&P 500 closed up 3.1%, the Euro Stoxx 50 gained 2.8%, and the Nikkei surged 4.2%.</p><h3>Bond Markets React</h3><p>The US 10-year Treasury yield fell 18 basis points to 3.84%, its largest single-day drop since 2020.</p><p>Not all analysts are celebrating. Several warned that cutting before inflation fully normalises risks a second wave of price pressures.</p>`,breaking:false,color:"#0891b2"},
+  {id:5,title:"Cannes Unveils Most Diverse Competition Lineup in Its 79-Year History",cat:"Culture",author:"Sophie Marchetti",role:"Arts & Culture",date:"March 8, 2026",rt:"4 min",likes:231,views:156000,img:"https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?w=900&q=80",exc:"This year's Palme d'Or competition features directors from 18 countries, with women helming a record 40% of selections.",body:`<p>The Cannes Film Festival announced its 2026 competition slate Wednesday, drawing immediate applause from critics worldwide. Of the twenty films in competition, eight are directed by women — nearly double any previous year.</p><h3>Most Anticipated</h3><p>Among the entries: a three-hour epic about the Partition of India from Mumbai-based director Kavita Nair, and a magic-realist drama from Nigerian auteur Chukwuemeka Obi.</p><p>The festival runs May 12–23.</p>`,breaking:false,color:"#d97706"},
+  {id:6,title:"Brain-Computer Interface Enables Communication at 80 Words Per Minute",cat:"Technology",author:"Felix Ramos",role:"Tech Editor",date:"March 7, 2026",rt:"5 min",likes:1042,views:610000,img:"https://images.unsplash.com/photo-1559757175-0eb30cd8c063?w=900&q=80",exc:"A non-invasive BCI headset allows users with motor impairments to communicate at 80 words per minute using thought alone.",body:`<p>A clinical trial at UCSF has produced results described as transformative. Participants using the Axon-7 headset achieved 80 words per minute with 97.3% accuracy — no surgery required.</p><h3>No Surgery Required</h3><p>Previous high-performance BCIs required electrode arrays implanted in the motor cortex. The Axon-7 reads signals through the scalp after roughly four hours of calibration.</p><p>The device is now in FDA fast-track review with a projected price of $8,500.</p>`,breaking:false,color:"#7c3aed"},
+  {id:7,title:"Antarctica Records Lowest Sea Ice Extent in 45 Years of Satellite Data",cat:"Science",author:"Dr. Lena Hoffman",role:"Science Correspondent",date:"March 7, 2026",rt:"4 min",likes:567,views:280000,img:"https://images.unsplash.com/photo-1551582045-6ec9c11d8697?w=900&q=80",exc:"New satellite measurements confirm Antarctic sea ice has reached its smallest recorded extent, alarming polar scientists.",body:`<p>Satellite data from the NSIDC confirms that Antarctic sea ice fell to 1.79 million square kilometres on March 3 — the lowest extent recorded since 1979. The figure is 1.1 million square kilometres below the long-term average, a shortfall roughly the size of Egypt.</p><p>Scientists say the pattern is consistent with accelerating climate change projections. Three research stations have reported surface temperatures more than 12°C above seasonal norms in the same period.</p>`,breaking:false,color:"#0e7a4e"},
+  {id:8,title:"AI Startup Raises $4.2 Billion in Record Series C Funding Round",cat:"Business",author:"Omar Al-Rashid",role:"Markets Editor",date:"March 6, 2026",rt:"3 min",likes:398,views:220000,img:"https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=900&q=80",exc:"A San Francisco-based AI research lab closed the largest Series C round in startup history, valuing the company at $38 billion.",body:`<p>Cognify AI announced Wednesday it has closed a $4.2 billion Series C funding round led by a consortium of sovereign wealth funds, valuing the company at $38 billion post-money.</p><p>The record raise will fund development of the company's Helios-3 model, which it claims matches human expert performance across medical diagnosis, legal analysis, and scientific research tasks.</p><p>Critics question whether the valuation reflects real commercial traction or speculative enthusiasm in a frothy AI investment climate.</p>`,breaking:false,color:"#0891b2"},
+];
+
+const COMMENTS_DATA = [
+  {id:1,name:"Marcus T.",init:"M",color:"#1a4fa8",date:"2 hours ago",text:"This is exactly the kind of in-depth reporting we need. Thank you for covering the nuances rather than just the headline.",likes:24},
+  {id:2,name:"Priya S.",init:"P",color:"#0e7a4e",date:"3 hours ago",text:"I've been following this story closely. The satellite data corroborates what glaciologists have been warning about for years. The pace of change is alarming.",likes:18},
+  {id:3,name:"David K.",init:"D",color:"#7c3aed",date:"5 hours ago",text:"Great article, though I'd like to see more coverage of the economic implications. The transition costs are rarely discussed in detail.",likes:11},
+  {id:4,name:"Amara O.",init:"A",color:"#d97706",date:"6 hours ago",text:"Thank you for including voices from the Global South. Too often these stories are told from a Western perspective.",likes:35},
+  {id:5,name:"Liam W.",init:"L",color:"#be185d",date:"8 hours ago",text:"The blockquote from Dr. Sato is chilling. This should be front page of every newspaper in the world.",likes:42},
+];
+
+const VIDEOS = [
+  {id:1,title:"Inside the Geneva Climate Summit",cat:"World",dur:"12:34",img:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=400&q=80",views:"84K"},
+  {id:2,title:"The Quantum Internet Explained",cat:"Technology",dur:"8:17",img:"https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&q=80",views:"121K"},
+  {id:3,title:"Antarctic Ice Crisis — Special Report",cat:"Science",dur:"21:09",img:"https://images.unsplash.com/photo-1551582045-6ec9c11d8697?w=400&q=80",views:"203K"},
+  {id:4,title:"Wall Street's Big Rate Bet",cat:"Business",dur:"6:52",img:"https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=400&q=80",views:"47K"},
+  {id:5,title:"Cannes 2026 — A New Cinema",cat:"Culture",dur:"15:28",img:"https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?w=400&q=80",views:"92K"},
+  {id:6,title:"BCI: Mind Over Matter",cat:"Technology",dur:"18:03",img:"https://images.unsplash.com/photo-1559757175-0eb30cd8c063?w=400&q=80",views:"178K"},
+  {id:7,title:"Microplastics Inside Us",cat:"Science",dur:"11:44",img:"https://images.unsplash.com/photo-1576086213369-97a306d36557?w=400&q=80",views:"315K"},
+  {id:8,title:"The $4.2B AI Round",cat:"Business",dur:"5:19",img:"https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=400&q=80",views:"63K"},
+];
+
+const GALLERY = [
+  {img:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800&q=80",cap:"Climate Summit, Geneva",large:true,cat:"World"},
+  {img:"https://images.unsplash.com/photo-1518770660439-4636190af475?w=400&q=80",cap:"Quantum Lab, Amsterdam",cat:"Science"},
+  {img:"https://images.unsplash.com/photo-1551582045-6ec9c11d8697?w=400&q=80",cap:"Antarctic Ice Monitoring",cat:"Science"},
+  {img:"https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?w=400&q=80",cap:"Cannes Film Festival",cat:"Culture"},
+  {img:"https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=400&q=80",cap:"NYSE Trading Floor",cat:"World"},
+  {img:"https://images.unsplash.com/photo-1576086213369-97a306d36557?w=400&q=80",cap:"Microplastics Research",cat:"Science"},
+  {img:"https://images.unsplash.com/photo-1559757175-0eb30cd8c063?w=800&q=80",cap:"BCI Clinical Trial, UCSF",large:true,cat:"Science"},
+  {img:"https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=400&q=80",cap:"Cognify AI HQ",cat:"World"},
+  {img:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=400&q=80",cap:"G20 Press Conference",cat:"World"},
+];
+
+const FAQS = {
+  general:[
+    {q:"What is NEWSWAVE?",a:"NEWSWAVE is an independent digital news publication founded in 2020. We cover world news, technology, science, business, and culture with a commitment to verified, balanced reporting."},
+    {q:"Is NEWSWAVE free to read?",a:"Most content is free. We offer a NEWSWAVE+ subscription for ad-free reading, exclusive newsletters, and early access to special reports."},
+    {q:"How do you make money?",a:"Revenue comes from reader subscriptions and ethical brand partnerships that never influence editorial content."},
+  ],
+  account:[
+    {q:"How do I create an account?",a:"Click 'Sign Up' in the top nav and fill in your details, or use Google/Apple for a faster experience."},
+    {q:"Can I delete my account?",a:"Yes — go to Profile > Settings > Danger Zone > Delete Account. Data is permanently removed within 30 days."},
+    {q:"How do I change my password?",a:"Click 'Edit Profile' on your profile page, scroll to the Change Password section, and enter your current then new password."},
+  ],
+  content:[
+    {q:"How do you verify stories?",a:"Every story requires confirmation from at least two independent sources before publication. We publish corrections prominently."},
+    {q:"How can I submit a news tip?",a:"Email tips@newswave.com. For sensitive information, use our SecureDrop service to protect source anonymity."},
+    {q:"Can I republish NEWSWAVE articles?",a:"Content is copyright protected. Contact editorial@newswave.com for republication licences."},
+  ],
+};
+
+const OAUTH_GOOGLE = [
+  {name:"Alex Johnson",email:"alex.johnson@gmail.com",init:"AJ",color:"#EA4335"},
+  {name:"Maria Chen",  email:"m.chen@gmail.com",      init:"MC",color:"#4285F4"},
+  {name:"Sam Williams",email:"sam.w@googlemail.com",  init:"SW",color:"#34A853"},
+];
+const OAUTH_APPLE = [
+  {name:"Alex Johnson",   email:"alex@icloud.com",                       init:"AJ",color:"#444"},
+  {name:"Private Address",email:"xyz1234@privaterelay.appleid.com",      init:"?", color:"#888"},
+];
+
+/* ── USER STATE ───────────────────────────── */
+const USER = {
+  fname:"Jane", lname:"Smith", username:"@janesmith",
+  email:"jane@example.com",
+  bio:"Passionate reader of tech and science news. Software engineer by day, news junkie by night.",
+  location:"New York, USA", website:"",
+  avatarColor:"#c8102e", avatarImg:null,
+  loggedIn:false,
+  notifs:{breaking:true, digest:true, newsletter:false, replies:true},
+  savedIds: new Set([1,3,5,7]),
+  likedIds: new Set(),
+  comments: [...COMMENTS_DATA],
+};
+
+/* ── HELPERS ──────────────────────────────── */
+const CC = c=>({World:"#1a4fa8",Technology:"#7c3aed",Science:"#0e7a4e",Business:"#0891b2",Culture:"#d97706",Opinion:"#be185d"}[c]||"#666");
+
+function cardHTML(a){
+  const liked = USER.likedIds.has(a.id);
+  return `<div class="card" onclick="openArticle(${a.id})">
+    <img class="card-img" src="${a.img}" alt="" onerror="this.style.background='var(--border)'">
+    <div class="card-body">
+      <div class="card-cat" style="color:${CC(a.cat)}">${a.cat}</div>
+      <div class="card-title">${a.title}</div>
+      <div class="card-exc">${a.exc}</div>
+      <div class="card-foot">
+        <span>${a.author} · ${a.rt}</span>
+        <span class="like-btn ${liked?'liked':''}" onclick="event.stopPropagation();likeArticle(${a.id},this)">♥ <span class="lc">${a.likes}</span></span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function likeArticle(id, el){
+  if(USER.likedIds.has(id)) return;
+  USER.likedIds.add(id);
+  const a = ARTICLES.find(x=>x.id===id); if(!a) return;
+  a.likes++;
+  el.classList.add('liked');
+  el.querySelector('.lc').textContent = a.likes;
+  toast('♥ Added to liked stories');
+}
+
+/* ── ROUTER ───────────────────────────────── */
+function nav(page, param=''){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const el = document.getElementById('page-'+page);
+  if(!el) return;
+  el.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  ({
+    home:     renderHome,
+    category: ()=>renderCategory(param),
+    trending: renderTrending,
+    latest:   renderLatest,
+    video:    renderVideo,
+    gallery:  renderGallery,
+    comments: renderComments,
+    profile:  renderProfile,
+    faq:      renderFaq,
+    search:   ()=>renderSearch(param),
+    author:   ()=>renderAuthor(param),
+    single:   ()=>{},
+  }[page] || (()=>{}))();
+}
+
+/* ── PAGE RENDERS ─────────────────────────── */
+function renderHome(){
+  const hero = ARTICLES[0];
+  const side = ARTICLES.slice(1,4);
+  document.getElementById('home-hero').innerHTML = `
+    <div class="hero-main">
+      ${hero.breaking?'<div class="hero-badge">BREAKING</div>':''}
+      <img class="hero-img" src="${hero.img}" alt="" onerror="this.style.background='var(--border)'">
+      <div class="hero-cat" style="color:${CC(hero.cat)}">${hero.cat}</div>
+      <div class="hero-title" onclick="openArticle(${hero.id})">${hero.title}</div>
+      <div class="hero-exc">${hero.exc}</div>
+      <div class="hero-meta"><span>✍ ${hero.author}</span><span>🕐 ${hero.rt}</span><span>👁 ${fmtV(hero.views)}</span></div>
+    </div>
+    <div class="hero-side">
+      ${side.map(s=>`<div class="side-item" onclick="openArticle(${s.id})">
+        <div class="side-cat" style="color:${CC(s.cat)}">${s.cat}</div>
+        <div class="side-title">${s.title}</div>
+        <div class="side-time">${s.date} · ${s.rt}</div>
+      </div>`).join('')}
+    </div>`;
+  document.getElementById('home-grid').innerHTML = ARTICLES.slice(1).map(cardHTML).join('');
+  document.getElementById('home-trending').innerHTML = [...ARTICLES].sort((a,b)=>b.views-a.views).slice(0,4).map((a,i)=>`
+    <div class="trend-item" onclick="openArticle(${a.id})">
+      <div class="trend-num">${String(i+1).padStart(2,'0')}</div>
+      <div style="flex:1"><div class="trend-cat" style="color:${CC(a.cat)}">${a.cat}</div><div class="trend-title">${a.title}</div><div class="trend-meta">${fmtV(a.views)} views · ${a.rt}</div></div>
+    </div>`).join('');
+  document.getElementById('home-opinion').innerHTML = `
+    <div class="card" style="padding:1.6rem">
+      <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.7rem"><div style="width:34px;height:34px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Playfair Display',serif;font-weight:700">Y</div><div><div style="font-size:13px;font-weight:500">Yara Mendez</div><div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)">Contributing Editor</div></div></div>
+      <div style="font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;margin-bottom:.4rem">The Climate Summit Is Our Last Genuine Chance — Don't Waste It</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.6">Half-measures and aspirational pledges have bought us fifteen years of inaction. The leaders in Geneva owe the world more than another communiqué.</div>
+    </div>
+    <div class="card" style="padding:1.6rem">
+      <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.7rem"><div style="width:34px;height:34px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Playfair Display',serif;font-weight:700">J</div><div><div style="font-size:13px;font-weight:500">James Kwok</div><div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)">Media Columnist</div></div></div>
+      <div style="font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;margin-bottom:.4rem">AI in the Newsroom Is Inevitable. But Who Guards the Truth?</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.6">The question is not whether AI will reshape journalism — it already has. The question is whether editors remain the last line of epistemic defence.</div>
+    </div>`;
+}
+
+function fmtV(n){ return n>=1000000?((n/1000000).toFixed(1)+'M'):n>=1000?((n/1000).toFixed(0)+'K'):n; }
+
+function renderCategory(cat){
+  const cats=['World','Technology','Science','Business','Culture','Opinion'];
+  document.getElementById('cat-sub').textContent = cat||'All';
+  document.getElementById('cat-title').textContent = (cat||'All')+' News';
+  document.getElementById('cat-desc').textContent = {World:'The latest stories from around the globe',Technology:'Breakthroughs and the digital frontier',Science:'Discoveries shaping our universe',Business:'Markets, economy, and work',Culture:'Art, film, and ideas'}[cat]||'All the latest stories';
+  document.getElementById('cat-filters').innerHTML = cats.map(c=>`<button class="filter-btn ${c===cat?'active':''}" onclick="nav('category','${c}')">${c}</button>`).join('');
+  const list = cat ? ARTICLES.filter(a=>a.cat===cat) : ARTICLES;
+  document.getElementById('cat-grid').innerHTML = list.length ? list.map(cardHTML).join('') : '<p style="color:var(--muted);grid-column:1/-1;padding:2rem 0;font-style:italic">No articles in this category yet.</p>';
+}
+
+function openArticle(id){
+  const a = ARTICLES.find(x=>x.id===id); if(!a) return;
+  nav('single');
+  document.getElementById('article-main').innerHTML = `
+    <div class="article-cat" style="color:${CC(a.cat)}">${a.cat}</div>
+    <div class="article-title">${a.title}</div>
+    <div class="byline">
+      <div class="b-avatar" style="background:${a.color}">${a.author[0]}</div>
+      <div><div class="b-name"><a onclick="nav('author','${a.author}')" style="cursor:pointer;color:var(--red)">${a.author}</a></div><div class="b-meta">${a.role} · ${a.date} · ${a.rt} read · 👁 ${fmtV(a.views)}</div></div>
+    </div>
+    <img class="article-hero" src="${a.img}" alt="" onerror="this.style.background='var(--border)'">
+    <div class="article-body">${a.body}</div>
+    <div class="share-row">
+      <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;align-self:center">Share:</span>
+      <button class="share-btn" onclick="toast('🔗 Link copied!')">🔗 Copy Link</button>
+      <button class="share-btn" onclick="toast('Shared to X!')">𝕏 Twitter</button>
+      <button class="share-btn" onclick="toast('Shared to LinkedIn!')">in LinkedIn</button>
+      <button class="share-btn" onclick="saveArticle(${a.id},this)">🔖 ${USER.savedIds.has(a.id)?'Saved':'Save'}</button>
+    </div>`;
+  const related = ARTICLES.filter(x=>x.id!==id&&x.cat===a.cat).slice(0,3);
+  document.getElementById('article-aside').innerHTML = `
+    <div class="aside-box">
+      <h3>Related Stories</h3>
+      ${related.length ? related.map(r=>`<div class="aside-item" onclick="openArticle(${r.id})"><img class="aside-thumb" src="${r.img}" onerror="this.style.background='var(--border)'"><div><h4>${r.title}</h4><div class="t">${r.date}</div></div></div>`).join('') : '<p style="font-size:13px;color:var(--muted)">No related stories.</p>'}
+    </div>
+    <div class="aside-box">
+      <h3>About the Author</h3>
+      <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:.75rem">
+        <div style="width:44px;height:44px;border-radius:50%;background:${a.color};display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;flex-shrink:0">${a.author[0]}</div>
+        <div><div style="font-weight:500;font-size:14px">${a.author}</div><div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)">${a.role}</div></div>
+      </div>
+      <button class="btn-outline" style="width:100%;font-size:10px" onclick="nav('author','${a.author}')">View All Articles →</button>
+    </div>
+    <div class="aside-box">
+      <h3>Add a Comment</h3>
+      <textarea id="art-cm-text" placeholder="Your thoughts…" style="width:100%;background:var(--paper);border:1px solid var(--border);padding:.6rem;font-family:'DM Sans',sans-serif;font-size:13px;resize:none;height:75px;color:var(--ink);outline:none"></textarea>
+      <button class="btn-primary" style="margin-top:.5rem;font-size:10px" onclick="postArticleComment()">Post →</button>
+    </div>`;
+}
+
+function saveArticle(id, btn){
+  if(USER.savedIds.has(id)){ USER.savedIds.delete(id); btn.textContent='🔖 Save'; toast('Removed from saved.'); }
+  else { USER.savedIds.add(id); btn.textContent='🔖 Saved'; toast('✓ Story saved to your profile!'); }
+}
+
+function postArticleComment(){
+  const txt = document.getElementById('art-cm-text')?.value?.trim();
+  if(!txt){ toast('⚠ Please write something first'); return; }
+  toast('✓ Comment posted!');
+  document.getElementById('art-cm-text').value='';
+}
+
+function renderTrending(){
+  const sorted = [...ARTICLES].sort((a,b)=>b.views-a.views);
+  document.getElementById('trending-list').innerHTML = sorted.map((a,i)=>`
+    <div class="trend-item" onclick="openArticle(${a.id})">
+      <div class="trend-num">${String(i+1).padStart(2,'0')}</div>
+      <div style="flex:1"><div class="trend-cat" style="color:${CC(a.cat)}">${a.cat}</div><div class="trend-title">${a.title}</div><div class="trend-meta">👁 ${fmtV(a.views)} · ♥ ${a.likes} · ${a.rt} · ${a.date}</div></div>
+      <img src="${a.img}" style="width:85px;height:65px;object-fit:cover;flex-shrink:0" onerror="this.style.background='var(--border)'">
+    </div>`).join('');
+  const tags=['Climate','AI','Finance','Space','Health','Politics','Science','Culture','Tech','Markets'];
+  document.getElementById('trend-tags').innerHTML = tags.map(t=>`<span style="background:var(--cream);border:1px solid var(--border);padding:.22rem .7rem;font-family:'DM Mono',monospace;font-size:10px;cursor:pointer;transition:all .2s" onmouseover="this.style.background='var(--ink)';this.style.color='#fff'" onmouseout="this.style.background='var(--cream)';this.style.color=''">#${t}</span>`).join('');
+  document.getElementById('most-liked').innerHTML = [...ARTICLES].sort((a,b)=>b.likes-a.likes).slice(0,4).map(a=>`
+    <div class="aside-item" onclick="openArticle(${a.id})"><img class="aside-thumb" src="${a.img}" onerror="this.style.background='var(--border)'"><div><h4>${a.title}</h4><div class="t">♥ ${a.likes}</div></div></div>`).join('');
+}
+
+function renderLatest(){
+  document.getElementById('live-time').textContent = new Date().toLocaleTimeString();
+  const sorted = [...ARTICLES].sort((a,b)=>b.id-a.id);
+  document.getElementById('latest-list').innerHTML = sorted.map(a=>`
+    <div class="latest-item" onclick="openArticle(${a.id})">
+      <img class="li-img" src="${a.img}" onerror="this.style.background='var(--border)'">
+      <div><div class="li-cat" style="color:${CC(a.cat)}">${a.cat}</div><div class="li-title">${a.title}</div><div class="li-meta">${a.author} · ${a.date} · ${a.rt}</div></div>
+    </div>`).join('');
+  const cats=[...new Set(ARTICLES.map(a=>a.cat))];
+  document.getElementById('latest-cat-btns').innerHTML = ['All',...cats].map(c=>`
+    <button class="filter-btn ${c==='All'?'active':''}" style="text-align:left" onclick="document.querySelectorAll('#latest-cat-btns .filter-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active')">${c}</button>`).join('');
+}
+
+function renderVideo(){
+  document.getElementById('video-grid').innerHTML = VIDEOS.map(v=>`
+    <div class="video-card" onclick="toast('▶ Playing: ${v.title}')">
+      <div class="v-thumb"><img src="${v.img}" onerror="this.style.background='#111'"><div class="play-btn">▶</div><div class="v-dur">${v.dur}</div></div>
+      <div class="v-body"><div class="v-cat">${v.cat}</div><div class="v-title">${v.title}</div><div class="v-meta">👁 ${v.views} views</div></div>
+    </div>`).join('');
+}
+
+function renderGallery(){
+  document.getElementById('gal-grid').innerHTML = GALLERY.map(g=>`
+    <div class="gal-item ${g.large?'large':''}" onclick="toast('📷 ${g.cap}')">
+      <img src="${g.img}" alt="${g.cap}" onerror="this.style.background='var(--border)'">
+      <div class="gal-ov"><p>${g.cap}</p></div>
+    </div>`).join('');
+}
+
+function galFilter(btn, cat){
+  document.querySelectorAll('#gal-filters .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const items = cat==='All' ? GALLERY : GALLERY.filter(g=>g.cat===cat);
+  document.getElementById('gal-grid').innerHTML = items.map(g=>`
+    <div class="gal-item ${g.large&&cat==='All'?'large':''}" onclick="toast('📷 ${g.cap}')">
+      <img src="${g.img}" alt="${g.cap}" onerror="this.style.background='var(--border)'">
+      <div class="gal-ov"><p>${g.cap}</p></div>
+    </div>`).join('');
+}
+
+function renderComments(){
+  buildCommentsList();
+}
+
+function buildCommentsList(){
+  document.getElementById('comments-list').innerHTML = USER.comments.map(c=>`
+    <div class="comment" id="cm-${c.id}">
+      <div class="cm-avatar" style="background:${c.color||'var(--ink)'}">${c.init||c.name[0]}</div>
+      <div style="flex:1">
+        <div class="cm-author">${c.name}</div>
+        <div class="cm-date">${c.date}</div>
+        <div class="cm-text">${c.text}</div>
+        <div class="cm-actions">
+          <button onclick="likeComment(${c.id},this)">♥ ${c.likes}</button>
+          <button onclick="replyComment(${c.id})">↩ Reply</button>
+          <button onclick="deleteComment(${c.id})">🗑 Delete</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function postComment(){
+  const txt = document.getElementById('new-comment-text')?.value?.trim();
+  if(!txt){ toast('⚠ Please write something first'); return; }
+  const newC = {id:Date.now(),name:USER.fname+' '+USER.lname,init:USER.fname[0],color:USER.avatarColor,date:'Just now',text:txt,likes:0};
+  USER.comments.unshift(newC);
+  document.getElementById('new-comment-text').value='';
+  buildCommentsList();
+  toast('✓ Comment posted!');
+}
+
+function likeComment(id,btn){
+  const c = USER.comments.find(x=>x.id===id); if(!c) return;
+  c.likes++;
+  btn.textContent = '♥ '+c.likes;
+  btn.style.color = 'var(--red)';
+}
+
+function replyComment(id){
+  toast('↩ Reply feature coming soon!');
+}
+
+function deleteComment(id){
+  USER.comments = USER.comments.filter(c=>c.id!==id);
+  const el = document.getElementById('cm-'+id);
+  if(el){ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),300); }
+  toast('Comment deleted.');
+}
+
+function renderAuthor(nameParam){
+  const a = ARTICLES.find(x=>x.author===nameParam) || ARTICLES[0];
+  const av = document.getElementById('au-avatar');
+  av.textContent = a.author[0];
+  av.style.background = a.color;
+  document.getElementById('au-beat').textContent = a.role;
+  document.getElementById('au-name').textContent = a.author;
+  document.getElementById('au-bio').textContent = `${a.role} at NEWSWAVE. Covering breaking stories across ${a.cat} and beyond. Committed to accuracy, context, and clarity.`;
+  const arts = ARTICLES.filter(x=>x.author===a.author);
+  document.getElementById('au-articles').innerHTML = arts.map(x=>`
+    <div class="trend-item" onclick="openArticle(${x.id})">
+      <div style="flex:1"><div class="trend-cat" style="color:${CC(x.cat)}">${x.cat}</div><div class="trend-title">${x.title}</div><div class="trend-meta">${x.date} · ${x.rt} · 👁 ${fmtV(x.views)}</div></div>
+      <img src="${x.img}" style="width:85px;height:65px;object-fit:cover;flex-shrink:0" onerror="this.style.background='var(--border)'">
+    </div>`).join('') || '<p style="color:var(--muted)">No articles found.</p>';
+  document.getElementById('au-aside').innerHTML = `
+    <div class="aside-box">
+      <h3>About</h3>
+      <p style="font-size:13px;color:var(--muted);line-height:1.75">📍 New York Bureau<br>✍ ${arts.length} articles published<br>🏆 3× Press Freedom Award<br>📚 Pulitzer Finalist 2024</p>
+    </div>`;
+}
+
+function renderFaq(){
+  ['general','account','content'].forEach(s=>{
+    document.getElementById('faq-'+s).innerHTML = FAQS[s].map(item=>`
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>${item.q}</span><span class="faq-icon">+</span></div>
+        <div class="faq-a">${item.a}</div>
+      </div>`).join('');
+  });
+}
+function toggleFaq(el){ const a=el.nextElementSibling,ic=el.querySelector('.faq-icon'); a.classList.toggle('open'); ic.classList.toggle('open'); }
+
+function renderSearch(q=''){
+  if(q) document.getElementById('sp-input').value=q;
+  const cats=['All','World','Technology','Science','Business','Culture'];
+  document.getElementById('sp-filters').innerHTML = cats.map(c=>`<button class="filter-btn ${c==='All'?'active':''}" onclick="spFilter(this,'${c}')">${c}</button>`).join('');
+  doSearch(q,'All');
+}
+function spFilter(btn,cat){
+  document.querySelectorAll('#sp-filters .filter-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+  doSearch(document.getElementById('sp-input').value, cat);
+}
+function doSearch(q,cat){
+  const query=(q||'').toLowerCase().trim();
+  let res = query ? ARTICLES.filter(a=>a.title.toLowerCase().includes(query)||a.exc.toLowerCase().includes(query)||a.cat.toLowerCase().includes(query)||a.author.toLowerCase().includes(query)) : [...ARTICLES];
+  if(cat&&cat!=='All') res=res.filter(a=>a.cat===cat);
+  document.getElementById('sp-count').textContent = query ? `${res.length} result${res.length!==1?'s':''} for "${q}"` : `${res.length} stories`;
+  document.getElementById('sp-results').innerHTML = res.length ? res.map(a=>`
+    <div class="sr" onclick="openArticle(${a.id})">
+      <img class="sr-img" src="${a.img}" onerror="this.style.background='var(--border)'">
+      <div><div class="sr-cat" style="color:${CC(a.cat)}">${a.cat}</div><div class="sr-title">${a.title}</div><div class="sr-exc">${a.exc}</div><div class="sr-meta">${a.author} · ${a.date} · ${a.rt} · 👁 ${fmtV(a.views)}</div></div>
+    </div>`).join('') : `<div style="text-align:center;padding:3rem;color:var(--muted);font-family:'Playfair Display',serif;font-size:1.4rem;font-style:italic">No results found${q?' for "'+q+'"':''}.</div>`;
+}
+
+/* ══════════════════════════════════════════
+   PROFILE — FULLY WORKING
+══════════════════════════════════════════ */
+function renderProfile(){
+  syncProfileHeader();
+  profileTab(document.querySelector('.ptab.active') || document.querySelector('.ptab'), 'saved');
+}
+
+function syncProfileHeader(){
+  const av = document.getElementById('pf-av-content');
+  if(av){
+    if(USER.avatarImg){ av.innerHTML=`<img src="${USER.avatarImg}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`; }
+    else { av.textContent=USER.fname[0]||'J'; }
+  }
+  const pfAv = document.getElementById('pf-av');
+  if(pfAv) pfAv.style.background = USER.avatarImg ? 'transparent' : USER.avatarColor;
+  const n=document.getElementById('pf-name'), r=document.getElementById('pf-role'), b=document.getElementById('pf-bio');
+  if(n) n.textContent = USER.fname+' '+USER.lname;
+  if(r) r.textContent = USER.username+' · Member since Jan 2024';
+  if(b) b.textContent = USER.bio||'';
+}
+
+function profileTab(el, tab){
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const C = document.getElementById('pf-tab-content');
+
+  if(tab==='saved'){
+    const saved = ARTICLES.filter(a=>USER.savedIds.has(a.id));
+    C.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem">
+        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)">${saved.length} saved stories</div>
+      </div>
+      <div class="grid3">${saved.length ? saved.map(a=>`
+        <div class="card">
+          <div style="position:relative">
+            <img class="card-img" src="${a.img}" onclick="openArticle(${a.id})" onerror="this.style.background='var(--border)'">
+            <button onclick="USER.savedIds.delete(${a.id});renderProfile()" style="position:absolute;top:.5rem;right:.5rem;background:rgba(0,0,0,.65);color:#fff;border:none;width:26px;height:26px;border-radius:50%;font-size:12px;cursor:pointer" title="Remove">✕</button>
+          </div>
+          <div class="card-body" onclick="openArticle(${a.id})">
+            <div class="card-cat" style="color:${CC(a.cat)}">${a.cat}</div>
+            <div class="card-title">${a.title}</div>
+            <div class="card-foot"><span>${a.author}</span><span>${a.date}</span></div>
+          </div>
+        </div>`).join('') : '<p style="color:var(--muted);font-size:14px;font-style:italic;padding:1rem 0">No saved stories yet. Click 🔖 Save on any article.</p>'}</div>`;
+
+  } else if(tab==='comments'){
+    C.innerHTML = `
+      <div style="max-width:720px">
+        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:1rem">${USER.comments.length} comments posted</div>
+        <div class="aside-box" style="margin-bottom:1.25rem">
+          <h3>Post New Comment</h3>
+          <textarea id="pf-new-cm" placeholder="Write a comment…" style="width:100%;background:var(--paper);border:1px solid var(--border);padding:.6rem;font-size:13px;resize:none;height:70px;color:var(--ink);outline:none"></textarea>
+          <button class="btn-primary" style="width:auto;padding:.55rem 1.2rem;margin-top:.5rem;font-size:10px" onclick="pfPostComment()">Post →</button>
+        </div>
+        ${USER.comments.map(c=>`
+          <div class="comment" id="pfc-${c.id}">
+            <div class="cm-avatar" style="background:${USER.avatarColor}">${USER.fname[0]}</div>
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.4rem;margin-bottom:.2rem">
+                <div><span class="cm-author">${USER.fname} ${USER.lname}</span> <span style="font-size:12px;color:var(--muted)">on article #${c.id%8+1}</span></div>
+                <div style="display:flex;gap:.4rem">
+                  <button onclick="editComment(${c.id})" style="border:1px solid var(--border);padding:.2rem .55rem;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;background:none">Edit</button>
+                  <button onclick="pfDeleteComment(${c.id})" style="border:1px solid var(--red);color:var(--red);padding:.2rem .55rem;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;background:none">Delete</button>
+                </div>
+              </div>
+              <div class="cm-date">${c.date}</div>
+              <div class="cm-text" id="cmtext-${c.id}">${c.text}</div>
+              <div class="cm-actions"><button onclick="likeComment(${c.id},this)">♥ ${c.likes}</button></div>
+            </div>
+          </div>`).join('')}
+      </div>`;
+
+  } else {
+    // SETTINGS TAB
+    C.innerHTML = `
+      <div style="max-width:560px">
+        <div class="sec-head"><span class="tag">NOTIFICATIONS</span><h2>Preferences</h2></div>
+        <div style="display:flex;flex-direction:column;gap:.7rem;margin-bottom:2.5rem">
+          ${[
+            {k:'breaking', lbl:'Breaking news alerts', desc:'Instant alerts for major stories'},
+            {k:'digest',   lbl:'Daily digest email',   desc:'Morning summary every day'},
+            {k:'newsletter',lbl:'Weekly newsletter',   desc:'In-depth analysis every Sunday'},
+            {k:'replies',  lbl:'Comment replies',      desc:'When someone replies to your comments'},
+          ].map(item=>`
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:1rem 1.2rem;background:var(--cream);border:1px solid var(--border)">
+              <div><div style="font-size:14px;font-weight:500">${item.lbl}</div><div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:.1rem">${item.desc}</div></div>
+              <div class="toggle" id="ntog-${item.k}" style="background:${USER.notifs[item.k]?'var(--red)':'var(--border)'}" onclick="toggleNotif('${item.k}')">
+                <div class="toggle-knob" style="left:${USER.notifs[item.k]?'23px':'3px'}"></div>
+              </div>
+            </div>`).join('')}
+        </div>
+        <div class="sec-head"><span class="tag">APPEARANCE</span><h2>Display</h2></div>
+        <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:2.5rem">
+          ${['Compact','Comfortable','Spacious'].map((d,i)=>`
+            <div onclick="this.parentElement.querySelectorAll('div').forEach(x=>{x.style.borderColor='var(--border)';x.style.background=''});this.style.borderColor='var(--gold)';this.style.background='var(--cream)';toast('Display mode: ${d}')" 
+              style="padding:.7rem 1.2rem;border:2px solid ${i===1?'var(--gold)':'var(--border)'};cursor:pointer;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;transition:all .2s;background:${i===1?'var(--cream)':'transparent'}">${d}</div>`).join('')}
+        </div>
+        <div class="sec-head"><span class="tag" style="background:var(--red)">DANGER ZONE</span><h2>Account Actions</h2></div>
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+          <button class="btn-outline" onclick="openEditProfile()">✏ Edit Profile Details</button>
+          <button style="border:1px solid var(--red);color:var(--red);padding:.65rem 1.2rem;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;background:none;cursor:pointer" onclick="confirmDeleteAccount()">⚠ Delete Account</button>
+        </div>
+      </div>`;
+  }
+}
+
+function pfPostComment(){
+  const txt = document.getElementById('pf-new-cm')?.value?.trim();
+  if(!txt){ toast('⚠ Write something first'); return; }
+  const c={id:Date.now(),name:USER.fname+' '+USER.lname,init:USER.fname[0],color:USER.avatarColor,date:'Just now',text:txt,likes:0};
+  USER.comments.unshift(c);
+  profileTab(document.querySelector('.ptab.active'),'comments');
+  toast('✓ Comment posted!');
+}
+
+function editComment(id){
+  const el = document.getElementById('cmtext-'+id); if(!el) return;
+  const old = el.textContent;
+  el.innerHTML=`<textarea style="width:100%;background:var(--paper);border:1px solid var(--gold);padding:.5rem;font-size:13px;resize:none;height:70px;outline:none">${old}</textarea>
+    <div style="display:flex;gap:.4rem;margin-top:.4rem">
+      <button onclick="saveEditComment(${id},this)" style="background:var(--red);color:#fff;border:none;padding:.3rem .75rem;font-family:'DM Mono',monospace;font-size:9px;cursor:pointer;letter-spacing:1px">Save</button>
+      <button onclick="cancelEditComment(${id},'${old.replace(/'/g,"&#39;")}')" style="border:1px solid var(--border);padding:.3rem .65rem;font-family:'DM Mono',monospace;font-size:9px;cursor:pointer;letter-spacing:1px;background:none">Cancel</button>
+    </div>`;
+}
+function saveEditComment(id, btn){
+  const c=USER.comments.find(x=>x.id===id); if(!c) return;
+  const txt = btn.closest('div').previousElementSibling?.value?.trim();
+  if(!txt) return;
+  c.text=txt;
+  document.getElementById('cmtext-'+id).innerHTML=txt;
+  toast('✓ Comment updated!');
+}
+function cancelEditComment(id, old){
+  const el=document.getElementById('cmtext-'+id); if(el) el.innerHTML=old;
+}
+
+function pfDeleteComment(id){
+  USER.comments = USER.comments.filter(c=>c.id!==id);
+  const el=document.getElementById('pfc-'+id);
+  if(el){ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>{ el.remove(); },300); }
+  toast('Comment deleted.');
+}
+
+function toggleNotif(key){
+  USER.notifs[key]=!USER.notifs[key];
+  const on=USER.notifs[key];
+  const tog=document.getElementById('ntog-'+key); if(!tog) return;
+  tog.style.background = on ? 'var(--red)' : 'var(--border)';
+  tog.querySelector('.toggle-knob').style.left = on ? '23px' : '3px';
+  toast((on?'✓ Enabled: ':'✕ Disabled: ')+key);
+}
+
+function confirmDeleteAccount(){
+  if(confirm('Delete your account? This cannot be undone.')){
+    doLogout();
+    toast('Account deleted. Goodbye!');
+  }
+}
+
+/* ══════════════════════════════════════════
+   EDIT PROFILE MODAL
+══════════════════════════════════════════ */
+function openEditProfile(){
+  const s = (id,v)=>{ const e=document.getElementById(id); if(e) e.value=v||''; };
+  s('ep-fn',  USER.fname);
+  s('ep-ln',  USER.lname);
+  s('ep-un',  USER.username);
+  s('ep-em',  USER.email);
+  s('ep-bio', USER.bio);
+  s('ep-loc', USER.location);
+  s('ep-web', USER.website);
+  s('ep-cp',''); s('ep-np',''); s('ep-rp','');
+  // sync avatar preview
+  const prev = document.getElementById('ep-av-prev');
+  if(prev){
+    if(USER.avatarImg){ prev.innerHTML=`<img src="${USER.avatarImg}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`; }
+    else { prev.textContent=USER.fname[0]||'J'; prev.style.background=USER.avatarColor; }
+  }
+  // clear strength bars
+  ['ep-ps-fill','rg-ps-fill'].forEach(id=>{ const e=document.getElementById(id); if(e){e.style.width='0';} });
+  ['ep-ps-lbl','rg-ps-lbl'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=''; });
+  const msg=document.getElementById('ep-msg'); if(msg){ msg.style.display='none'; msg.className='ep-msg'; }
+  const ov=document.getElementById('ep-overlay');
+  ov.style.display='flex';
+  document.body.style.overflow='hidden';
+  setTimeout(()=>document.getElementById('ep-fn')?.focus(), 80);
+}
+
+function closeEP(){
+  document.getElementById('ep-overlay').style.display='none';
+  document.body.style.overflow='';
+}
+
+function saveProfile(){
+  const g = id=>document.getElementById(id)?.value?.trim()||'';
+  const fname=g('ep-fn'), lname=g('ep-ln'), username=g('ep-un');
+  const email=g('ep-em'), bio=g('ep-bio'), loc=g('ep-loc'), web=g('ep-web');
+  const cp=g('ep-cp'), np=g('ep-np'), rp=g('ep-rp');
+
+  // Validation
+  if(!fname){ epMsg('⚠ First name is required.','err'); document.getElementById('ep-fn').focus(); return; }
+  if(!email||!email.includes('@')){ epMsg('⚠ Please enter a valid email.','err'); return; }
+  if(np && np.length<8){ epMsg('⚠ New password must be at least 8 characters.','err'); return; }
+  if(np && np!==rp){ epMsg('⚠ New passwords do not match.','err'); return; }
+  if(np && !cp){ epMsg('⚠ Enter your current password to change it.','err'); return; }
+
+  const btn=document.getElementById('ep-save-btn');
+  btn.textContent='Saving…'; btn.disabled=true;
+
+  setTimeout(()=>{
+    // Commit
+    USER.fname=fname; USER.lname=lname;
+    USER.username=username||('@'+fname.toLowerCase());
+    USER.email=email; USER.bio=bio;
+    USER.location=loc; USER.website=web;
+
+    btn.textContent='Save Changes →'; btn.disabled=false;
+    epMsg('✓ Profile updated successfully!','ok');
+
+    // Sync profile header immediately
+    syncProfileHeader();
+    // Sync nav bar if logged in
+    updateNavUser(fname+' '+lname, USER.avatarColor);
+
+    setTimeout(closeEP, 1100);
+  }, 900);
+}
+
+function epMsg(text, type){
+  const m=document.getElementById('ep-msg'); if(!m) return;
+  m.textContent=text; m.style.display='block';
+  m.className='ep-msg '+type;
+}
+
+function handleAvatarUpload(input){
+  const file=input.files[0]; if(!file) return;
+  if(file.size>5*1024*1024){ toast('⚠ Image must be under 5MB'); return; }
+  const r=new FileReader();
+  r.onload=e=>{
+    USER.avatarImg=e.target.result;
+    // Update modal preview
+    const prev=document.getElementById('ep-av-prev');
+    if(prev) prev.innerHTML=`<img src="${USER.avatarImg}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+    // Update profile header
+    syncProfileHeader();
+    toast('✓ Photo uploaded!');
+  };
+  r.readAsDataURL(file);
+  input.value=''; // reset so same file can be re-selected
+}
+
+function removeAvatar(){
+  USER.avatarImg=null;
+  const prev=document.getElementById('ep-av-prev');
+  if(prev){ prev.textContent=USER.fname[0]||'J'; prev.style.background=USER.avatarColor; }
+  syncProfileHeader();
+  toast('Photo removed.');
+}
+
+/* ══════════════════════════════════════════
+   PASSWORD STRENGTH
+══════════════════════════════════════════ */
+function psStrength(fillId, lblId, val){
+  const fill=document.getElementById(fillId), lbl=document.getElementById(lblId);
+  if(!fill||!lbl) return;
+  let s=0;
+  if(val.length>=8) s++;
+  if(/[A-Z]/.test(val)) s++;
+  if(/[0-9]/.test(val)) s++;
+  if(/[^A-Za-z0-9]/.test(val)) s++;
+  const L=[{w:'25%',c:'#ef4444',t:'Weak'},{w:'50%',c:'#f97316',t:'Fair'},{w:'75%',c:'#eab308',t:'Good'},{w:'100%',c:'#22c55e',t:'Strong'}];
+  const lvl=L[Math.max(0,s-1)];
+  fill.style.width=val?lvl.w:'0';
+  fill.style.background=lvl.c;
+  lbl.textContent=val?lvl.t:'';
+  lbl.style.color=lvl.c;
+}
+
+/* ══════════════════════════════════════════
+   AUTH — EMAIL
+══════════════════════════════════════════ */
+function doLogin(){
+  const email=document.getElementById('li-email')?.value?.trim();
+  const pass =document.getElementById('li-pass')?.value;
+  const btn  =document.getElementById('li-btn');
+  if(!email){ toast('⚠ Please enter your email'); document.getElementById('li-email').style.borderColor='var(--red)'; return; }
+  if(!pass){  toast('⚠ Please enter your password'); document.getElementById('li-pass').style.borderColor='var(--red)'; return; }
+  ['li-email','li-pass'].forEach(id=>{ const e=document.getElementById(id); if(e) e.style.borderColor=''; });
+  btn.textContent='Signing in…'; btn.disabled=true;
+  setTimeout(()=>{
+    btn.textContent='Sign In →'; btn.disabled=false;
+    const name=email.split('@')[0].replace(/[._-]/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+    USER.fname=name.split(' ')[0]||name; USER.lname=name.split(' ').slice(1).join(' ')||'';
+    USER.email=email; USER.loggedIn=true;
+    updateNavUser(USER.fname+' '+USER.lname, USER.avatarColor);
+    toast('✓ Welcome back, '+USER.fname+'!');
+    setTimeout(()=>nav('profile'),600);
+  },1200);
+}
+
+function doRegister(){
+  const fn=document.getElementById('rg-fname')?.value?.trim();
+  const ln=document.getElementById('rg-lname')?.value?.trim();
+  const em=document.getElementById('rg-email')?.value?.trim();
+  const ps=document.getElementById('rg-pass')?.value;
+  const cp=document.getElementById('rg-cpass')?.value;
+  const ag=document.getElementById('rg-agree')?.checked;
+  const btn=document.getElementById('rg-btn');
+  if(!fn||!em||!ps){ toast('⚠ Please fill in all required fields'); return; }
+  if(ps!==cp){ toast('⚠ Passwords do not match'); document.getElementById('rg-cpass').style.borderColor='var(--red)'; return; }
+  if(ps.length<8){ toast('⚠ Password must be at least 8 characters'); return; }
+  if(!ag){ toast('⚠ Please agree to the Terms & Privacy Policy'); return; }
+  btn.textContent='Creating…'; btn.disabled=true;
+  setTimeout(()=>{
+    btn.textContent='Create Account →'; btn.disabled=false;
+    USER.fname=fn; USER.lname=ln||''; USER.email=em; USER.loggedIn=true;
+    updateNavUser(fn+' '+ln, USER.avatarColor);
+    toast('🎉 Welcome to NEWSWAVE, '+fn+'!');
+    setTimeout(()=>nav('profile'),700);
+  },1400);
+}
+
+function updateNavUser(name, color){
+  const area=document.getElementById('nav-auth-area'); if(!area) return;
+  area.innerHTML=`
+    <div style="display:flex;align-items:center;gap:.5rem;cursor:pointer" onclick="nav('profile')">
+      <div style="width:28px;height:28px;border-radius:50%;background:${color};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">${name[0].toUpperCase()}</div>
+      <span style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase">${name.split(' ')[0]}</span>
+    </div>
+    <button class="btn-sm" onclick="doLogout()">Logout</button>`;
+}
+
+function doLogout(){
+  USER.loggedIn=false;
+  const area=document.getElementById('nav-auth-area'); if(!area) return;
+  area.innerHTML=`<button class="btn-sm" onclick="nav('login')">Login</button><button class="btn-sm filled" onclick="nav('register')">Sign Up</button>`;
+  toast('👋 Logged out successfully.');
+  nav('home');
+}
+
+/* ══════════════════════════════════════════
+   OAUTH FLOW — GOOGLE & APPLE
+══════════════════════════════════════════ */
+function oauthFlow(provider, mode){
+  const isG=provider==='google';
+  const accs=isG?OAUTH_GOOGLE:OAUTH_APPLE;
+  const action=mode==='login'?'Sign in to':'Sign up for';
+  const logo=isG
+    ?`<svg width="22" height="22" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.33 2.56 13.22l7.98 6.19C12.43 13.08 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-3.58-13.46-8.91l-7.98 6.19C6.51 42.67 14.62 48 24 48z"/></svg>`
+    :`<svg width="20" height="20" viewBox="0 0 814 1000"><path d="M788.1 340.9c-5.8 4.5-108.2 62.2-108.2 190.5 0 148.4 130.3 200.9 134.2 202.2-.6 3.2-20.7 71.9-68.7 141.9-42.8 61.6-87.5 123.1-155.5 123.1s-85.5-39.3-164-39.3c-76 0-103.7 40.8-165.9 40.8s-105.7-57.2-155.5-127.4C46 346.8 0 245.7 0 148.9c0-130.9 85.5-200 168.3-200 51.3 0 94.4 33.9 126.2 33.9 30.3 0 79.2-35.9 138.1-35.9 22.9 0 108.2 1.9 168.3 80.2zm-97.1-93.7c-23.5-27.5-58.3-48.7-96.7-48.7-43.2 0-83.1 25.7-106 51.3-20.7 23.5-36.5 59.3-36.5 95.1 0 5.1.6 10.3 1.3 13.5 2.6.3 6.4.6 10.3.6 39.3 0 84.4-24.4 107.3-51.3 22.3-26.1 39.9-61.6 39.9-97.8 0-5.1-.6-10.3-1.3-13.5z"/></svg>`;
+  const accentColor=isG?'#4285F4':'#000';
+
+  const ov=document.createElement('div');
+  ov.className='overlay'; ov.id='oauth-ov';
+  ov.style.zIndex='6000';
+  ov.innerHTML=`
+    <div class="oauth-pop" id="oauth-pop">
+      <div class="oauth-hdr">${logo}<div><h3>${action} NEWSWAVE</h3><p>Choose an account</p></div></div>
+      <div class="oauth-accs">
+        ${accs.map((a,i)=>`
+          <div class="oauth-acc ${isG?'':'apple-acc'}" onclick="oauthPick('${a.name}','${a.email}','${a.color}','${a.init}','${provider}')">
+            <div class="oauth-av" style="background:${a.color}">${a.init}</div>
+            <div class="oauth-ai"><div class="name">${a.name}</div><div class="email">${a.email}</div></div>
+          </div>`).join('')}
+        <div class="oauth-other" onclick="oauthOther('${provider}')">
+          <div style="width:38px;height:38px;border-radius:50%;border:2px dashed #ccc;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:1.2rem">+</div>
+          <span>Use another account</span>
+        </div>
+      </div>
+      <div class="oauth-foot">${isG?'Google':'Apple'} will share your name and email with NEWSWAVE. &nbsp;<a style="color:${accentColor};cursor:pointer" onclick="closeOauth()">Cancel</a></div>
+    </div>`;
+  ov.addEventListener('click',e=>{ if(e.target===ov) closeOauth(); });
+  document.body.appendChild(ov);
+}
+
+function oauthPick(name,email,color,init,provider){
+  const pop=document.getElementById('oauth-pop'); if(!pop) return;
+  const isG=provider==='google';
+  pop.innerHTML=`<div style="padding:2.5rem;text-align:center">
+    <div class="o-spin ${isG?'':'apple'}"></div>
+    <div style="font-family:'DM Sans',sans-serif;font-size:14px;color:#5f6368">Signing you in…</div>
+  </div>`;
+  setTimeout(()=>{
+    pop.innerHTML=`<div style="padding:2.5rem;text-align:center">
+      <div style="font-size:2.5rem;margin-bottom:.75rem">✅</div>
+      <div style="width:52px;height:52px;border-radius:50%;background:${color};color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700;margin:0 auto .65rem">${init}</div>
+      <h4 style="font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:600;color:#202124">Welcome, ${name.split(' ')[0]}!</h4>
+      <p style="font-size:12px;color:#5f6368;margin-top:.2rem">${email}</p>
+      <p style="font-size:12px;color:#34A853;margin-top:.5rem;font-weight:500">✓ Signed in via ${isG?'Google':'Apple'}</p>
+    </div>`;
+    // update USER
+    const parts=name.split(' ');
+    USER.fname=parts[0]; USER.lname=parts.slice(1).join(' ');
+    USER.email=email; USER.avatarColor=color; USER.loggedIn=true;
+    updateNavUser(name, color);
+    setTimeout(()=>{ closeOauth(); nav('profile'); },1300);
+  },1600);
+}
+
+function oauthOther(provider){
+  closeOauth();
+  toast(`Opening ${provider==='google'?'Google':'Apple'} sign-in…`);
+  setTimeout(()=>oauthPick('New User','newuser@'+(provider==='google'?'gmail.com':'icloud.com'),provider==='google'?'#4285F4':'#555','N',provider),600);
+}
+
+function closeOauth(){
+  document.getElementById('oauth-ov')?.remove();
+}
+
+/* ══════════════════════════════════════════
+   FORGOT PASSWORD
+══════════════════════════════════════════ */
+function showForgot(){
+  const ov=document.createElement('div');
+  ov.className='overlay'; ov.id='forgot-ov';
+  ov.style.zIndex='6000';
+  ov.innerHTML=`
+    <div class="forgot-pop">
+      <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem">Password Reset</div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;margin-bottom:.4rem">Forgot your password?</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:1.1rem">Enter your email and we'll send a reset link within 2 minutes.</p>
+      <div class="field"><label>Email Address</label><input type="email" id="fp-email" placeholder="you@example.com" style="width:100%"></div>
+      <div style="display:flex;gap:.6rem;margin-top:.9rem">
+        <button class="btn-primary" style="flex:1" onclick="sendReset()">Send Reset Link →</button>
+        <button class="btn-outline" onclick="closeForgot()">Cancel</button>
+      </div>
+    </div>`;
+  ov.addEventListener('click',e=>{ if(e.target===ov) closeForgot(); });
+  document.body.appendChild(ov);
+  setTimeout(()=>document.getElementById('fp-email')?.focus(),80);
+}
+function sendReset(){
+  const e=document.getElementById('fp-email')?.value?.trim();
+  if(!e||!e.includes('@')){ toast('⚠ Enter a valid email'); return; }
+  closeForgot();
+  toast('✉ Reset link sent to '+e);
+}
+function closeForgot(){ document.getElementById('forgot-ov')?.remove(); }
+
+/* ══════════════════════════════════════════
+   MISC UTILS
+══════════════════════════════════════════ */
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+function showMsg(btn,msg){
+  btn.textContent='Sent! ✓'; btn.disabled=true; btn.style.background='#34A853';
+  toast(msg);
+  setTimeout(()=>{ btn.textContent='Send Message →'; btn.disabled=false; btn.style.background=''; },3000);
+}
+
+/* ══════════════════════════════════════════
+   INIT
+══════════════════════════════════════════ */
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const N=new Date();
+document.getElementById('live-date').textContent=`${DAYS[N.getDay()]}, ${MONTHS[N.getMonth()]} ${N.getDate()}, ${N.getFullYear()}`;
+document.getElementById('ticker').textContent=ARTICLES.map(a=>`◆  ${a.title}  `).join('   ');
+document.getElementById('nav-search-input').addEventListener('keydown',e=>{ if(e.key==='Enter') nav('search',e.target.value); });
+renderHome();
+</script>
+</body>
+</html>
